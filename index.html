@@ -1,0 +1,1326 @@
+<!-- 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обучающая платформа: ЭЦП PRO</title>
+    <style>
+        /* ПЕРЕМЕННЫЕ И ТЕМЫ */
+        :root { 
+            --primary: #1e3a8a; --secondary: #3b82f6; --accent: #10b981; 
+            --bg: #f3f4f6; --text: #1f2937; --box-bg: #ffffff; 
+            --border: #e5e7eb; --input-bg: #f9fafb; --shadow: rgba(0,0,0,0.1); 
+            --glow: rgba(59, 130, 246, 0.3); --hex-color: #34d399;
+            transition: all 0.4s ease;
+        }
+        body.dark-mode {
+            --primary: #60a5fa; --secondary: #2563eb; --accent: #34d399; 
+            --bg: #0f172a; --text: #f8fafc; --box-bg: #1e293b; 
+            --border: #334155; --input-bg: #0f172a; --shadow: rgba(0,0,0,0.5); 
+            --glow: rgba(96, 165, 250, 0.2); --hex-color: #10b981;
+        }
+
+        /* БАЗА */
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; overflow-x: hidden; }
+        .main-container { max-width: 1000px; width: 100%; position: relative; z-index: 2; } 
+        h1, h2, h3, h4, h5 { color: var(--primary); transition: color 0.4s; margin-top: 0; }
+        h1 { border-bottom: 3px solid var(--secondary); padding-bottom: 10px; margin-bottom: 30px; animation: slideDown 0.8s ease-out; }
+
+        /* ВЕРХНЯЯ ПАНЕЛЬ */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: fadeIn 1s; }
+        .controls-group { display: flex; gap: 10px; }
+
+        /* КНОПКИ И ИНПУТЫ */
+        .btn { background: var(--secondary); color: white; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 10px var(--shadow); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; background: rgba(255,255,255,0.5); opacity: 0; border-radius: 100%; transform: scale(1) translate(-50%, -50%); transform-origin: 50% 50%; }
+        .btn:focus:not(:active)::after { animation: ripple 1s ease-out; }
+        .btn:hover { background: var(--primary); transform: translateY(-2px); box-shadow: 0 6px 15px var(--glow); }
+        .btn-accent { background: var(--accent); }
+        .btn-accent:hover { background: #059669; }
+        .btn-outline { background: transparent; border: 2px solid var(--secondary); color: var(--text); }
+        .btn-outline:hover { background: var(--secondary); color: white; }
+        .btn-menu { flex: 1; min-height: 50px; }
+
+        input, select { padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 16px; background: var(--input-bg); color: var(--text); transition: all 0.3s; margin: 5px; }
+        input:focus, select:focus { border-color: var(--secondary); outline: none; box-shadow: 0 0 10px var(--glow); transform: translateY(-2px); }
+        .wide { width: calc(100% - 25px); }
+        optgroup { font-weight: bold; color: var(--primary); background: var(--box-bg); }
+        option { color: var(--text); }
+
+        /* КАРТОЧКИ И ПАНЕЛИ */
+        .view-panel { transition: opacity 0.5s ease, transform 0.5s ease; opacity: 1; transform: translateY(0); display: block; }
+        .view-panel.hidden { opacity: 0; transform: translateY(20px); display: none; }
+        
+        .card { background: var(--box-bg); border: 2px solid var(--border); border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: 0 8px 20px var(--shadow); transition: all 0.4s; position: relative; }
+        .card.locked { opacity: 0.4; pointer-events: none; filter: grayscale(50%); transform: scale(0.98); }
+        .card.active-step { opacity: 1; pointer-events: auto; filter: none; border-color: var(--secondary); transform: scale(1); box-shadow: 0 0 20px var(--glow); }
+        .step-badge { background: var(--secondary); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.9em; margin-right: 10px; box-shadow: 0 2px 5px var(--shadow); }
+
+        /* ТЕОРИЯ И АНИМАЦИЯ СЕЙФА */
+        .theory-highlight { font-weight: bold; color: var(--secondary); background: rgba(59, 130, 246, 0.1); padding: 2px 6px; border-radius: 4px; }
+        
+        .safe-animation-container { background: var(--input-bg); border: 2px dashed var(--border); border-radius: 12px; height: 220px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin: 20px 0; box-shadow: inset 0 4px 10px var(--shadow); }
+        
+        .safe-box { width: 120px; height: 120px; background: #64748b; border: 4px solid #334155; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 5; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .safe-box::before { content: ''; position: absolute; width: 90%; height: 90%; border: 2px solid #94a3b8; border-radius: 6px; }
+        
+        .safe-lock { font-size: 40px; z-index: 6; transition: transform 0.3s; }
+        .safe-lock.shake { animation: lockShake 0.4s ease; }
+        
+        .safe-doc { font-size: 50px; position: absolute; left: -100px; z-index: 4; animation: docFlow 8s infinite linear; }
+        
+        .key { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: bold; position: absolute; z-index: 7; padding: 8px 15px; border-radius: 20px; color: white; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .key-pub { background: #10b981; right: -200px; animation: keyPubFlow 8s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+        .key-priv { background: #ef4444; left: -200px; flex-direction: row-reverse; animation: keyPrivFlow 8s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* ВЫВОД HEX-ДАННЫХ */
+        .hex-area { background: #0f172a; color: var(--hex-color); padding: 15px; border-radius: 8px; font-family: 'Courier New', monospace; word-break: break-all; margin-top: 10px; font-size: 14px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); cursor: pointer; transition: all 0.3s; position: relative; }
+        .hex-area:hover { box-shadow: inset 0 2px 15px var(--glow); text-shadow: 0 0 5px var(--hex-color); }
+        .hex-area::before { content: attr(data-tooltip); position: absolute; top: 5px; right: 10px; font-size: 10px; color: #64748b; opacity: 0; transition: opacity 0.3s; }
+        .hex-area:hover::before { opacity: 1; }
+
+        /* СЕТКА БАЙТОВ */
+        .signature-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin: 20px 0; }
+        @media(max-width: 768px) { .signature-grid { grid-template-columns: repeat(4, 1fr); } }
+        .byte-box { background: var(--input-bg); border: 2px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; font-family: monospace; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+        .byte-box span { font-size: 10px; color: #64748b; display: block; margin-bottom: 5px; }
+        .byte-box .b-val { font-size: 16px; font-weight: bold; }
+        .byte-box.highlight-blink { border-color: #ef4444; background: #fee2e2; animation: pulseRed 1.5s infinite; color: #7f1d1d; transform: scale(1.05); z-index: 10; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+        .byte-box.filled { border-color: var(--accent); background: rgba(16, 185, 129, 0.1); transform: scale(1); animation: popIn 0.4s ease forwards; }
+
+        /* АНИМАЦИЯ КОНВЕРТА */
+        .envelope-container { height: 100px; position: relative; background: var(--input-bg); border-radius: 12px; margin: 20px 0; overflow: hidden; border: 2px dashed var(--border); }
+        .envelope { width: 140px; height: 60px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-radius: 6px; position: absolute; top: 20px; left: -150px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 5; }
+        .envelope::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 30px; background: rgba(255,255,255,0.2); clip-path: polygon(0 0, 50% 100%, 100% 0); }
+        .move-envelope { animation: flyEnvelope 3.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .beam { position: absolute; top: 48px; left: 0; height: 4px; background: var(--secondary); box-shadow: 0 0 10px var(--secondary); width: 0; opacity: 0.5; transition: width 3.5s linear; }
+
+        /* КАЛЬКУЛЯТОР */
+        .calc-drawer { position: fixed; top: 100px; right: -320px; width: 300px; background: #1e293b; padding: 20px; border-radius: 16px 0 0 16px; box-shadow: -10px 10px 30px rgba(0,0,0,0.5); z-index: 1000; transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #334155; }
+        .calc-drawer.open { right: 0; }
+        .calc-toggle { position: absolute; left: -50px; top: 20px; width: 50px; height: 50px; background: var(--secondary); color: white; border: none; border-radius: 12px 0 0 12px; cursor: pointer; box-shadow: -4px 4px 10px rgba(0,0,0,0.2); transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+        .calc-toggle:hover { background: var(--primary); width: 60px; left: -60px; }
+        .calc-toggle svg { transition: transform 0.3s ease; }
+        .calc-display { background: #0f172a; color: #10b981; font-family: monospace; font-size: 24px; padding: 15px; text-align: right; border-radius: 8px; margin-bottom: 15px; box-shadow: inset 0 4px 6px rgba(0,0,0,0.5); overflow-x: auto; }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .c-btn { background: #334155; border: none; color: white; padding: 15px 0; font-size: 18px; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .c-btn:hover { background: #475569; transform: translateY(-2px); }
+        .c-btn.op { background: var(--secondary); }
+        .c-btn.eq { background: var(--accent); grid-column: span 2; }
+        .c-btn.cl { background: #ef4444; grid-column: span 2; }
+
+        /* TOAST УВЕДОМЛЕНИЯ */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 15px 25px; border-radius: 8px; color: white; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.3); animation: slideInRight 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; display: flex; align-items: center; gap: 10px; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.info { background: #3b82f6; }
+        .toast.fade-out { animation: fadeOutRight 0.5s ease forwards; }
+
+        /* МАТРИЦА (КАНВАС) */
+        #matrixCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; pointer-events: none; transition: opacity 1s; border-radius: 12px; }
+
+        /* КЛЮЧЕВЫЕ КАДРЫ АНИМАЦИЙ */
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulseRed { 0%, 100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0); } 50% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.6); } }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes flyEnvelope { 0% { left: -150px; transform: scale(0.8) rotate(-5deg); } 20% { left: 50px; transform: scale(1) rotate(0); } 80% { left: calc(100% - 190px); transform: scale(1) rotate(0); opacity: 1; } 100% { left: calc(100% + 50px); transform: scale(0.8) rotate(5deg); opacity: 0; } }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @keyframes ripple { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(20); opacity: 0; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+        .shake-err { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; border-color: #ef4444 !important; }
+        
+        /* Анимации сейфа */
+        @keyframes docFlow { 
+            0%, 15% { left: -100px; opacity: 0; } 25% { left: calc(50% - 25px); opacity: 1; transform: scale(1); } 
+            26%, 74% { left: calc(50% - 25px); opacity: 0; transform: scale(0.5); } 
+            75% { left: calc(50% - 25px); opacity: 1; transform: scale(1); } 85%, 100% { left: 100%; opacity: 0; } 
+        }
+        @keyframes keyPubFlow { 
+            0%, 25% { right: -200px; } 35% { right: calc(50% - 60px); transform: scale(1.2); } 
+            40% { right: calc(50% - 60px); transform: scale(1.2) rotate(15deg); } 45%, 100% { right: -200px; transform: scale(1); } 
+        }
+        @keyframes keyPrivFlow { 
+            0%, 55% { left: -200px; } 65% { left: calc(50% - 60px); transform: scaleX(-1) scale(1.2); } 
+            70% { left: calc(50% - 60px); transform: scaleX(-1) scale(1.2) rotate(-15deg); } 75%, 100% { left: -200px; transform: scaleX(-1) scale(1); } 
+        }
+        @keyframes lockShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+
+        /* КОНФЕТТИ */
+        .confetti { position: fixed; width: 10px; height: 10px; background-color: #f00; z-index: 9998; animation: fall 3s linear forwards; pointer-events: none; }
+        @keyframes fall { 0% { transform: translateY(-100px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="calc-drawer" id="calcDrawer">
+    <button class="calc-toggle" id="calcToggleBtn" onclick="toggleCalc()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="16" y1="14" x2="16" y2="18"></line>
+            <path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path>
+            <path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path>
+        </svg>
+    </button>
+    <div style="color: white; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line>
+            <path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path>
+            <path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path>
+        </svg>
+        <span data-i18n="c_title">Крипто-Калькулятор</span>
+    </div>
+    <div class="calc-display" id="calcDisp">0</div>
+    <div class="calc-grid">
+        <button class="c-btn" onclick="cInp('7')">7</button><button class="c-btn" onclick="cInp('8')">8</button><button class="c-btn" onclick="cInp('9')">9</button><button class="c-btn op" onclick="cInp('+')">+</button>
+        <button class="c-btn" onclick="cInp('4')">4</button><button class="c-btn" onclick="cInp('5')">5</button><button class="c-btn" onclick="cInp('6')">6</button><button class="c-btn op" onclick="cInp('-')">-</button>
+        <button class="c-btn" onclick="cInp('1')">1</button><button class="c-btn" onclick="cInp('2')">2</button><button class="c-btn" onclick="cInp('3')">3</button><button class="c-btn op" onclick="cInp('*')">×</button>
+        <button class="c-btn" onclick="cInp('0')">0</button><button class="c-btn" onclick="cInp('(')">(</button><button class="c-btn" onclick="cInp(')')">)</button><button class="c-btn op" onclick="cInp('/')">÷</button>
+        <button class="c-btn cl" onclick="cClr()" data-i18n="c_reset">Сброс</button><button class="c-btn eq" onclick="cEval()">=</button>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="top-bar">
+        <h1 data-i18n="title" style="margin-bottom: 0;">ЭЦП & Криптография PRO</h1>
+        <div class="controls-group">
+            <button class="btn btn-outline" id="langBtn" onclick="toggleLang()">EN</button>
+            <button class="btn btn-outline" id="themeBtn" onclick="toggleTheme()">🌙 Темная тема</button>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
+        <button class="btn active btn-menu" id="btn_theory" onclick="setMode('theory')" data-i18n="btn_theory">📚 Теория (Как работает)</button>
+        <button class="btn btn-outline btn-menu" id="btn_acad" onclick="setMode('acad')" data-i18n="btn_acad">🎓 Учебный (Тренажер)</button>
+        <button class="btn btn-outline btn-menu" id="btn_real" onclick="setMode('real')" data-i18n="btn_real">🌐 Реальный Мир (PRO)</button>
+    </div>
+
+    <div id="panel_theory" class="view-panel">
+        <div class="card active-step">
+            <h2 data-i18n="th_title">Что такое ЭЦП и как она работает?</h2>
+            <p data-i18n="th_intro">Электронная цифровая подпись (ЭЦП) решает три главные проблемы в интернете: <b>Авторство</b> (это точно ты?), <b>Целостность</b> (документ не подменили?) и <b>Неотрекаемость</b> (ты не сможешь сказать "это не я"). ЭЦП стоит на двух «китах».</p>
+
+            <h3 data-i18n="th_h1">Кит 1: Хэширование (SHA) — «Цифровой отпечаток пальца»</h3>
+            <p data-i18n="th_p1">Представь себе идеальную мясорубку. Ты закидываешь туда целый том «Войны и мира» или короткое слово «Привет», а на выходе всегда получаешь ровный кусок фарша длиной ровно 256 бит. Если изменить хоть одну букву — хэш изменится до неузнаваемости. Мы подписываем не сам документ (это слишком долго), а его <span class="theory-highlight">уникальный хэш</span>.</p>
+
+            <h3 data-i18n="th_h2">Кит 2: Асимметричная криптография (RSA/ECDSA) — «Сейф с двумя ключами»</h3>
+            <p data-i18n="th_p2">У каждого пользователя есть ДВА математически связанных ключа. То, что закрыто одним ключом, можно открыть ТОЛЬКО вторым.</p>
+            <ul>
+                <li data-i18n="th_li1"><b>Приватный ключ:</b> Хранится только у тебя (в секрете). Им ты "запираешь" подпись.</li>
+                <li data-i18n="th_li2"><b>Публичный ключ:</b> Доступен всем. Любой может взять его, чтобы "отпереть" твою подпись и убедиться, что ее оставил именно ты.</li>
+            </ul>
+
+            <div class="safe-animation-container">
+                <div class="safe-doc">📄</div>
+                <div class="safe-box">
+                    <div class="safe-lock" id="safe_lock_icon">🔓</div>
+                </div>
+                <div class="key key-pub" data-i18n="th_kpub"><span>🔑</span> Публичный (Закрывает)</div>
+                <div class="key key-priv" data-i18n="th_kpriv">Приватный (Открывает) <span>🔑</span></div>
+            </div>
+            
+            <p style="text-align: center; color: #64748b; font-size: 0.9em;" data-i18n="th_anim_sub">⬆️ <i>Так работает асимметричное шифрование. Сообщение запирается открытым ключом, а прочитать его можно только секретным. В случае с ЭЦП всё наоборот: ты запираешь подпись своим секретным ключом, а любой человек открывает её твоим публичным.</i></p>
+        </div>
+    </div>
+
+    <div id="panel_acad" class="view-panel hidden">
+        <div class="card active-step" id="step1">
+            <h3 data-i18n="s1_h"><span class="step-badge">Этап 1</span> База RSA: Модуль системы</h3>
+            <p data-i18n="s1_p">Установим математическую основу. $p$ и $q$ — простые числа.</p>
+            <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+                <label>p = <input type="number" id="ac_p" value="11" style="width:70px;"></label>
+                <label>q = <input type="number" id="ac_q" value="13" style="width:70px;"></label>
+                <span style="font-weight:bold; color:var(--primary);">➤</span>
+                <input type="number" id="ac_n" data-i18n-ph="s1_ph" placeholder="Вычислите n (p × q)" style="width: 200px;">
+                <button class="btn btn-accent" onclick="checkStep1()" data-i18n="s1_btn">Подтвердить ключи</button>
+            </div>
+        </div>
+
+        <div class="card locked" id="step2">
+            <h3 data-i18n="s2_h"><span class="step-badge">Этап 2</span> Хэширование SHA-256</h3>
+            <p data-i18n="s2_p">Введи текст. Хэш-функция мгновенно сожмет его до 256 бит (32 байта).</p>
+            <input type="text" id="ac_txt" class="wide" value="Договор №100500" oninput="debounceHash()">
+            <div class="hex-area" id="ac_hash_box" onclick="copyHex(this)" data-tooltip="📋 Кликни, чтобы скопировать" data-i18n="s2_wait">Ожидание ввода...</div>
+        </div>
+
+        <div class="card locked" id="step3">
+            <h3 data-i18n="s3_h"><span class="step-badge">Этап 3</span> Формирование подписи (S = H<sup>E</sup> mod n)</h3>
+            <p data-i18n="s3_p">Экспонента <b>E = 7</b>. Реальный хэш состоит из 32 ячеек. Вычислим первую вручную!</p>
+            
+            <div class="signature-grid" id="sig_grid"></div>
+
+            <div id="interactive_block" style="background: rgba(59, 130, 246, 0.1); padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px solid var(--secondary);">
+                <button class="btn btn-outline" onclick="showHint()" data-i18n="s3_hint">👀 Показать ASCII-код первого символа</button>
+                <span id="hint_txt" style="margin-left: 10px; font-weight:bold;"></span>
+                <br><br>
+                <input type="number" id="stu_calc" data-i18n-ph="s3_ph" placeholder="Ваш ответ">
+                <button class="btn btn-accent" onclick="checkStudentByte()" data-i18n="s3_btn">Записать в S1</button>
+            </div>
+
+            <div id="autofill_block" style="display:none; margin-top: 15px;">
+                <p style="color:var(--accent); font-weight:bold; font-size:1.1em;" data-i18n="s3_win">🎉 Великолепно! Расчет верен.</p>
+                <button class="btn" onclick="cascadeFill()" data-i18n="s3_auto">⚡ Заполнить S2...S32 автоматически (Каскад)</button>
+            </div>
+        </div>
+
+        <div class="card locked" id="step4">
+            <h3 data-i18n="s4_h"><span class="step-badge">Этап 4</span> Передача и Верификация</h3>
+            <p data-i18n="s4_p">Текст полученный адресатом (попробуй изменить его, чтобы сымитировать атаку):</p>
+            <input type="text" id="rec_txt" class="wide" value="">
+            <br><br>
+            <button class="btn btn-accent" onclick="runVerification()" data-i18n="s4_btn">Отправить конверт & Проверить</button>
+
+            <div class="envelope-container" id="env_cont">
+                <div class="beam" id="env_beam"></div>
+                <div style="display:flex; justify-content:space-between; padding:0 30px; height:100%; align-items:center; font-weight:bold; z-index:2; position:relative; color:#64748b;">
+                    <span data-i18n="s4_snd">📤 Отправитель</span><span data-i18n="s4_net">🌐 Сеть</span><span data-i18n="s4_rcv">📥 Получатель</span>
+                </div>
+                <div class="envelope" id="env_obj" data-i18n="s4_env">📁 Документ<br>✍️ ЭЦП</div>
+            </div>
+
+            <div id="ver_result" style="display:none; margin-top:20px; animation: slideDown 0.5s;">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <div style="background:var(--input-bg); padding:15px; border-radius:8px; border:1px solid var(--border);">
+                        <h4 data-i18n="s4_h1">Хэш №1 (Из подписи)</h4>
+                        <div class="hex-area" id="hash_from_sig" data-tooltip="📋 Кликни, чтобы скопировать" style="font-size:12px;">...</div>
+                    </div>
+                    <div style="background:var(--input-bg); padding:15px; border-radius:8px; border:1px solid var(--border);">
+                        <h4 data-i18n="s4_h2">Хэш №2 (От текста)</h4>
+                        <div class="hex-area" id="hash_from_txt" data-tooltip="📋 Кликни, чтобы скопировать" style="font-size:12px;">...</div>
+                    </div>
+                </div>
+                <div id="final_box" style="margin-top:20px; padding:20px; border-radius:8px; text-align:center; font-size:1.2em; font-weight:bold; transition:all 0.5s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel_real" class="view-panel hidden card active-step" style="overflow:hidden;">
+        <canvas id="matrixCanvas"></canvas>
+        <div style="position:relative; z-index:2;">
+            <h3 data-i18n="rw_h">Промышленная криптография</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;">
+                <div>
+                    <label style="font-weight:bold;" data-i18n="rw_l1">Алгоритм подписи (Асимметричный):</label>
+                    <select id="rw_algo" class="wide" onchange="runProMode()">
+                        <optgroup data-i18n-label="rw_og1" label="Эллиптические кривые (Современные)">
+                            <option data-i18n="rw_o1" value="ED25519">Ed25519 (Сверхбыстрый стандарт SSH / Backend)</option>
+                            <option data-i18n="rw_o2" value="ECDSA-P256">ECDSA P-256 (Стандарт веба / NIST)</option>
+                            <option data-i18n="rw_o3" value="ECDSA-SECP">ECDSA secp256k1 (Стандарт Bitcoin / Crypto)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og2" label="Национальные стандарты">
+                            <option data-i18n="rw_o4" value="GOST">ГОСТ Р 34.10-2012 (Стандарт ЭЦП РК и СНГ)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og3" label="Классика (RSA)">
+                            <option data-i18n="rw_o5" value="RSA-4096">RSA-4096 (Максимальная защита)</option>
+                            <option data-i18n="rw_o6" value="RSA-3072">RSA-3072 (Текущий минимум)</option>
+                            <option data-i18n="rw_o7" value="RSA-2048">RSA-2048 (Устаревающий стандарт)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight:bold;" data-i18n="rw_l2">Алгоритм хэширования:</label>
+                    <select id="rw_hash" class="wide" onchange="runProMode()">
+                        <optgroup data-i18n-label="rw_og4" label="Семейство SHA-2">
+                            <option data-i18n="rw_o8" value="SHA256">SHA-256 (Базовый стандарт 256-bit)</option>
+                            <option data-i18n="rw_o9" value="SHA512">SHA-512 (Повышенная стойкость 512-bit)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og5" label="Сверхбыстрые">
+                            <option data-i18n="rw_o10" value="BLAKE3">BLAKE3 (Высокоскоростной современный хэш)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og6" label="Семейство SHA-3">
+                            <option data-i18n="rw_o11" value="SHA3-256">SHA3-256 (Keccak 256-bit)</option>
+                            <option data-i18n="rw_o12" value="SHA3-512">SHA3-512 (Keccak 512-bit)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og7" label="Национальные стандарты">
+                            <option data-i18n="rw_o13" value="STREEBOG">Стрибог (ГОСТ Р 34.11-2012)</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+            
+            <input type="text" id="rw_txt" class="wide" value="Транзакция $1,000,000" oninput="runProMode()">
+            
+            <h5 style="margin-top:20px;" data-i18n="rw_pub_l">🔑 Public Key (Hex):</h5>
+            <div class="hex-area" id="rw_pub" onclick="copyHex(this)" data-tooltip="📋 Кликни, чтобы скопировать">Генерация...</div>
+            
+            <h5 style="margin-top:15px;" data-i18n="rw_hash_l">📝 Hash:</h5>
+            <div class="hex-area" id="rw_hash_out" onclick="copyHex(this)" data-tooltip="📋 Кликни, чтобы скопировать">Генерация...</div>
+            
+            <h5 style="margin-top:15px;" data-i18n="rw_sig_l">🛡️ Digital Signature:</h5>
+            <div class="hex-area" id="rw_sig" onclick="copyHex(this)" data-tooltip="📋 Кликни, чтобы скопировать" style="color:var(--accent);">Генерация...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- ЛОГИКА АНИМАЦИИ СЕЙФА (Смена иконок замка) ---
+    function syncSafeAnimation() {
+        const lock = document.getElementById('safe_lock_icon');
+        setInterval(() => {
+            setTimeout(() => { lock.innerText = '🔒'; lock.classList.add('shake'); setTimeout(()=>lock.classList.remove('shake'), 400); }, 3000); // Закрытие (Pub Key)
+            setTimeout(() => { lock.innerText = '🔓'; lock.classList.add('shake'); setTimeout(()=>lock.classList.remove('shake'), 400); }, 5700); // Открытие (Priv Key)
+        }, 8000);
+    }
+    syncSafeAnimation();
+
+    // --- СЛОВАРЬ (i18n) ---
+    let currentLang = 'ru';
+    const tDict = {
+        ru: {
+            title: "ЭЦП & Криптография PRO", theme_d: "🌙 Темная тема", theme_l: "☀️ Светлая тема",
+            btn_theory: "📚 Теория (Как работает)", btn_acad: "🎓 Учебный (Тренажер)", btn_real: "🌐 Реальный Мир (PRO)",
+            th_title: "Что такое ЭЦП и как она работает?", th_intro: "Электронная цифровая подпись (ЭЦП) решает три главные проблемы в интернете: <b>Авторство</b> (это точно ты?), <b>Целостность</b> (документ не подменили?) и <b>Неотрекаемость</b> (ты не сможешь сказать 'это не я'). ЭЦП стоит на двух «китах».",
+            th_h1: "Кит 1: Хэширование (SHA) — «Цифровой отпечаток пальца»", th_p1: "Представь себе идеальную мясорубку. Ты закидываешь туда целый том «Войны и мира» или короткое слово «Привет», а на выходе всегда получаешь ровный кусок фарша длиной ровно 256 бит. Если изменить хоть одну букву — хэш изменится до неузнаваемости. Мы подписываем не сам документ (это слишком долго), а его <span class='theory-highlight'>уникальный хэш</span>.",
+            th_h2: "Кит 2: Асимметричная криптография (RSA/ECDSA) — «Сейф с двумя ключами»", th_p2: "У каждого пользователя есть ДВА математически связанных ключа. То, что закрыто одним ключом, можно открыть ТОЛЬКО вторым.",
+            th_li1: "<b>Приватный ключ:</b> Хранится только у тебя (в секрете). Им ты 'запираешь' подпись.", th_li2: "<b>Публичный ключ:</b> Доступен всем. Любой может взять его, чтобы 'отпереть' твою подпись и убедиться, что ее оставил именно ты.",
+            th_kpub: "<span>🔑</span> Публичный (Закрывает)", th_kpriv: "Приватный (Открывает) <span>🔑</span>", th_anim_sub: "⬆️ <i>Так работает асимметричное шифрование. Сообщение запирается открытым ключом, а прочитать его можно только секретным. В случае с ЭЦП всё наоборот: ты запираешь подпись своим секретным ключом, а любой человек открывает её твоим публичным.</i>",
+            c_title: "Крипто-Калькулятор", c_reset: "Сброс",
+            s1_h: "<span class='step-badge'>Этап 1</span> База RSA: Модуль системы", s1_p: "Установим математическую основу. $p$ и $q$ — простые числа.", s1_btn: "Подтвердить ключи", s1_ph: "Вычислите n (p × q)",
+            s2_h: "<span class='step-badge'>Этап 2</span> Хэширование SHA-256", s2_p: "Введи текст. Хэш-функция мгновенно сожмет его до 256 бит (32 байта).", s2_wait: "Ожидание ввода...",
+            s3_h: "<span class='step-badge'>Этап 3</span> Формирование подписи (S = H<sup>E</sup> mod n)", s3_p: "Экспонента <b>E = 7</b>. Реальный хэш состоит из 32 ячеек. Вычислим первую вручную!", s3_hint: "👀 Показать ASCII-код первого символа", s3_ph: "Ваш ответ", s3_btn: "Записать в S1", s3_win: "🎉 Великолепно! Расчет верен.", s3_auto: "⚡ Заполнить S2...S32 автоматически (Каскад)",
+            s4_h: "<span class='step-badge'>Этап 4</span> Передача и Верификация", s4_p: "Текст полученный адресатом (попробуй изменить его, чтобы сымитировать атаку):", s4_btn: "Отправить конверт & Проверить", s4_snd: "📤 Отправитель", s4_net: "🌐 Сеть", s4_rcv: "📥 Получатель", s4_env: "📁 Документ<br>✍️ ЭЦП", s4_h1: "Хэш №1 (Из подписи)", s4_h2: "Хэш №2 (От текста)",
+            rw_h: "Промышленная криптография", rw_l1: "Алгоритм подписи (Асимметричный):", rw_l2: "Алгоритм хэширования:",
+            rw_og1: "Эллиптические кривые (Современные)", rw_og2: "Национальные стандарты", rw_og3: "Классика (RSA)",
+            rw_o1: "Ed25519 (Сверхбыстрый стандарт SSH / Backend)", rw_o2: "ECDSA P-256 (Стандарт веба / NIST)", rw_o3: "ECDSA secp256k1 (Стандарт Bitcoin / Crypto)", rw_o4: "ГОСТ Р 34.10-2012 (Стандарт ЭЦП РК и СНГ)", rw_o5: "RSA-4096 (Максимальная защита)", rw_o6: "RSA-3072 (Текущий минимум)", rw_o7: "RSA-2048 (Устаревающий стандарт)",
+            rw_og4: "Семейство SHA-2", rw_og5: "Сверхбыстрые", rw_og6: "Семейство SHA-3", rw_og7: "Национальные стандарты",
+            rw_o8: "SHA-256 (Базовый стандарт 256-bit)", rw_o9: "SHA-512 (Повышенная стойкость 512-bit)", rw_o10: "BLAKE3 (Высокоскоростной современный хэш)", rw_o11: "SHA3-256 (Keccak 256-bit)", rw_o12: "SHA3-512 (Keccak 512-bit)", rw_o13: "Стрибог (ГОСТ Р 34.11-2012)",
+            rw_pub_l: "🔑 Public Key (Hex):", rw_hash_l: "📝 Hash:", rw_sig_l: "🛡️ Digital Signature:", tooltip_copy: "📋 Кликни, чтобы скопировать",
+            msg_copy: "Скопировано в буфер!", msg_gen: "Генерация...", msg_ok_n: "Отлично! Модуль n =", msg_err_n: "Ошибка! Умножь p на q.", msg_hint: "Код в десятичной:", msg_s1_ok: "Байт S1 рассчитан верно!", msg_s1_err: "Неверно! Используй калькулятор слева.", msg_sig_ok: "Подпись сформирована!", msg_ver_ok_t: "✅ ВЕРИФИКАЦИЯ ПРОЙДЕНА. Документ подлинный!", msg_ver_err_t: "❌ ОШИБКА! Хэши не совпадают. Текст был изменен!", msg_success: "Успех!", msg_fake: "Обнаружена подделка!", msg_gk: "Генерация ключей...", msg_gh: "Вычисление хэша...", msg_gs: "Формирование подписи...", calc_err: "Ошибка"
+        },
+        en: {
+            title: "EDS & Cryptography PRO", theme_d: "🌙 Dark Theme", theme_l: "☀️ Light Theme",
+            btn_theory: "📚 Theory (How it works)", btn_acad: "🎓 Academic (Simulator)", btn_real: "🌐 Real World (PRO)",
+            th_title: "What is EDS and how does it work?", th_intro: "Electronic Digital Signature (EDS) solves three main internet problems: <b>Authorship</b> (is it really you?), <b>Integrity</b> (was the document altered?) and <b>Non-repudiation</b> (you can't say 'it wasn't me'). EDS stands on two 'pillars'.",
+            th_h1: "Pillar 1: Hashing (SHA) — 'Digital Fingerprint'", th_p1: "Imagine a perfect meat grinder. You throw in the whole 'War and Peace' or a short word 'Hi', and you always get an exact 256-bit string. Change one letter — the hash changes beyond recognition. We don't sign the document itself (too slow), but its <span class='theory-highlight'>unique hash</span>.",
+            th_h2: "Pillar 2: Asymmetric Cryptography (RSA/ECDSA) — 'Safe with Two Keys'", th_p2: "Every user has TWO mathematically linked keys. What is locked by one key can ONLY be unlocked by the other.",
+            th_li1: "<b>Private key:</b> Kept only by you (secret). You 'lock' the signature with it.", th_li2: "<b>Public key:</b> Available to everyone. Anyone can take it to 'unlock' your signature and verify it was you.",
+            th_kpub: "<span>🔑</span> Public (Locks)", th_kpriv: "Private (Unlocks) <span>🔑</span>", th_anim_sub: "⬆️ <i>This is how asymmetric encryption works. A message is locked with a public key and can only be read with a private one. For EDS it is the opposite: you lock the signature with your private key, and anyone unlocks it with your public key.</i>",
+            c_title: "Crypto Calculator", c_reset: "Reset",
+            s1_h: "<span class='step-badge'>Step 1</span> RSA Base: System Modulus", s1_p: "Let's set the math foundation. $p$ and $q$ are prime numbers.", s1_btn: "Confirm Keys", s1_ph: "Calculate n (p × q)",
+            s2_h: "<span class='step-badge'>Step 2</span> SHA-256 Hashing", s2_p: "Enter text. The hash function instantly compresses it to 256 bits (32 bytes).", s2_wait: "Waiting for input...",
+            s3_h: "<span class='step-badge'>Step 3</span> Signature Formation (S = H<sup>E</sup> mod n)", s3_p: "Exponent <b>E = 7</b>. The real hash consists of 32 bytes. Let's calculate the first one manually!", s3_hint: "👀 Show ASCII code of the first char", s3_ph: "Your answer", s3_btn: "Save to S1", s3_win: "🎉 Excellent! Calculation is correct.", s3_auto: "⚡ Auto-fill S2...S32 (Cascade)",
+            s4_h: "<span class='step-badge'>Step 4</span> Transmission & Verification", s4_p: "Text received by addressee (try altering it to simulate an attack):", s4_btn: "Send Envelope & Verify", s4_snd: "📤 Sender", s4_net: "🌐 Network", s4_rcv: "📥 Receiver", s4_env: "📁 Document<br>✍️ EDS", s4_h1: "Hash #1 (From Signature)", s4_h2: "Hash #2 (From Text)",
+            rw_h: "Industrial Cryptography", rw_l1: "Signature Algorithm (Asymmetric):", rw_l2: "Hashing Algorithm:",
+            rw_og1: "Elliptic Curves (Modern)", rw_og2: "National Standards", rw_og3: "Classic (RSA)",
+            rw_o1: "Ed25519 (Ultra-fast SSH / Backend std)", rw_o2: "ECDSA P-256 (Web std / NIST)", rw_o3: "ECDSA secp256k1 (Bitcoin / Crypto std)", rw_o4: "GOST R 34.10-2012 (CIS EDS std)", rw_o5: "RSA-4096 (Maximum protection)", rw_o6: "RSA-3072 (Current minimum)", rw_o7: "RSA-2048 (Deprecating standard)",
+            rw_og4: "SHA-2 Family", rw_og5: "Ultra-fast", rw_og6: "SHA-3 Family", rw_og7: "National Standards",
+            rw_o8: "SHA-256 (Base standard 256-bit)", rw_o9: "SHA-512 (High security 512-bit)", rw_o10: "BLAKE3 (High-speed modern hash)", rw_o11: "SHA3-256 (Keccak 256-bit)", rw_o12: "SHA3-512 (Keccak 512-bit)", rw_o13: "Streebog (GOST R 34.11-2012)",
+            rw_pub_l: "🔑 Public Key (Hex):", rw_hash_l: "📝 Hash:", rw_sig_l: "🛡️ Digital Signature:", tooltip_copy: "📋 Click to copy",
+            msg_copy: "Copied to clipboard!", msg_gen: "Generating...", msg_ok_n: "Great! Modulus n =", msg_err_n: "Error! Multiply p by q.", msg_hint: "Decimal code:", msg_s1_ok: "Byte S1 calculated correctly!", msg_s1_err: "Incorrect! Use the calculator on the left.", msg_sig_ok: "Signature formed!", msg_ver_ok_t: "✅ VERIFICATION PASSED. Document is authentic!", msg_ver_err_t: "❌ ERROR! Hashes mismatch. Text was altered!", msg_success: "Success!", msg_fake: "Forgery detected!", msg_gk: "Generating keys...", msg_gh: "Calculating hash...", msg_gs: "Forming signature...", calc_err: "Error"
+        }
+    };
+
+    function toggleLang() {
+        currentLang = currentLang === 'ru' ? 'en' : 'ru';
+        updateUI();
+    }
+
+    function updateUI() {
+        const d = tDict[currentLang];
+        document.getElementById('langBtn').innerText = currentLang === 'ru' ? 'EN' : 'RU';
+        document.getElementById('themeBtn').innerText = document.body.classList.contains('dark-mode') ? d.theme_l : d.theme_d;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => el.innerHTML = d[el.getAttribute('data-i18n')]);
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = d[el.getAttribute('data-i18n-ph')]);
+        document.querySelectorAll('[data-i18n-label]').forEach(el => el.label = d[el.getAttribute('data-i18n-label')]);
+        document.querySelectorAll('.hex-area').forEach(el => el.setAttribute('data-tooltip', d.tooltip_copy));
+        
+        let hashBox = document.getElementById('ac_hash_box');
+        if(hashBox.innerText === tDict['ru'].s2_wait || hashBox.innerText === tDict['en'].s2_wait) hashBox.innerText = d.s2_wait;
+        let finalBox = document.getElementById('final_box');
+        if (finalBox.innerHTML !== "") {
+            if(finalBox.innerHTML.includes("ВЕРИФИКАЦИЯ") || finalBox.innerHTML.includes("VERIFICATION")) finalBox.innerHTML = d.msg_ver_ok_t;
+            else finalBox.innerHTML = d.msg_ver_err_t;
+        }
+    }
+
+    // --- УТИЛИТЫ И АНИМАЦИИ ---
+    function showToast(msg, type='info') {
+        const c = document.getElementById('toast-container');
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.innerHTML = type === 'success' ? '✅ ' + msg : type === 'error' ? '❌ ' + msg : 'ℹ️ ' + msg;
+        c.appendChild(t); setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 500); }, 3000);
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        document.getElementById('themeBtn').innerText = document.body.classList.contains('dark-mode') ? tDict[currentLang].theme_l : tDict[currentLang].theme_d;
+    }
+
+    // Логика кнопки-калькулятора (смена иконки на крестик)
+    let calcExpr = "";
+    function toggleCalc() { 
+        let drawer = document.getElementById('calcDrawer');
+        drawer.classList.toggle('open'); 
+        let btn = document.getElementById('calcToggleBtn');
+        if(drawer.classList.contains('open')) {
+            btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+        } else {
+            btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path></svg>`;
+        }
+    }
+    
+    function cInp(v) { if(calcExpr==="0" && v!=='+' && v!=='-' && v!=='*' && v!=='/') calcExpr=""; calcExpr+=v; document.getElementById('calcDisp').innerText=calcExpr; }
+    function cClr() { calcExpr="0"; document.getElementById('calcDisp').innerText=calcExpr; }
+    function cEval() { try { calcExpr = new Function('return ' + calcExpr.replace(/×/g, '*').replace(/÷/g, '/'))().toString(); document.getElementById('calcDisp').innerText=calcExpr; } catch { document.getElementById('calcDisp').innerText=tDict[currentLang].calc_err; calcExpr="0"; } }
+
+    function copyHex(el) { navigator.clipboard.writeText(el.innerText); showToast(tDict[currentLang].msg_copy, "info"); }
+
+    async function sha256(msg) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+
+    function typeWriter(element, text, speed=10) {
+        element.innerText = ""; let i = 0;
+        function type() { if (i < text.length) { element.innerText += text.charAt(i); i++; setTimeout(type, speed); } }
+        type();
+    }
+
+    function blastConfetti() {
+        for(let i=0; i<50; i++) {
+            let c = document.createElement('div'); c.className = 'confetti';
+            c.style.left = Math.random() * 100 + 'vw'; c.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 50%)`;
+            c.style.animationDuration = (Math.random() * 2 + 2) + 's'; document.body.appendChild(c);
+            setTimeout(() => c.remove(), 5000);
+        }
+    }
+
+    // --- ЛОГИКА ПЕРЕКЛЮЧЕНИЯ И РАСЧЕТА ---
+    let acN = 0, targetHash = "", E = 7, delayTimer;
+    
+    function setMode(m) {
+        ['theory', 'acad', 'real'].forEach(mode => {
+            document.getElementById('btn_' + mode).className = (m === mode) ? 'btn active btn-menu' : 'btn btn-outline btn-menu';
+            let panel = document.getElementById('panel_' + mode);
+            if(m === mode) {
+                panel.style.display = 'block'; setTimeout(() => panel.classList.remove('hidden'), 50);
+            } else {
+                panel.classList.add('hidden'); setTimeout(() => { if(panel.classList.contains('hidden')) panel.style.display = 'none'; }, 500);
+            }
+        });
+
+        if(m === 'real') { initMatrix(); runProMode(); } 
+        else { document.getElementById('matrixCanvas').style.opacity = '0'; }
+    }
+
+    function checkStep1() {
+        let p = +document.getElementById('ac_p').value, q = +document.getElementById('ac_q').value, n = +document.getElementById('ac_n').value;
+        if(n === p*q) {
+            acN = n; showToast(`${tDict[currentLang].msg_ok_n} ${acN}`, 'success');
+            document.getElementById('step1').classList.remove('active-step'); document.getElementById('step2').classList.remove('locked'); document.getElementById('step2').classList.add('active-step');
+            calcHash();
+        } else {
+            showToast(tDict[currentLang].msg_err_n, 'error'); document.getElementById('step1').classList.add('shake-err'); setTimeout(() => document.getElementById('step1').classList.remove('shake-err'), 500);
+        }
+    }
+
+    function debounceHash() { clearTimeout(delayTimer); delayTimer = setTimeout(calcHash, 500); }
+
+    async function calcHash() {
+        if(!acN) return;
+        targetHash = await sha256(document.getElementById('ac_txt').value);
+        typeWriter(document.getElementById('ac_hash_box'), targetHash, 15);
+        document.getElementById('step2').classList.remove('active-step'); document.getElementById('step3').classList.remove('locked'); document.getElementById('step3').classList.add('active-step');
+        buildGrid();
+    }
+
+    function buildGrid() {
+        let g = document.getElementById('sig_grid'); g.innerHTML = '';
+        for(let i=0; i<32; i++) { g.innerHTML += `<div class="byte-box" id="sb_${i}"><span>S${i+1} (${targetHash.substr(i*2,2)})</span><div class="b-val">-</div></div>`; }
+        document.getElementById('sb_0').classList.add('highlight-blink');
+        document.getElementById('interactive_block').style.display = 'block'; document.getElementById('autofill_block').style.display = 'none';
+    }
+
+    function showHint() { let code = parseInt(targetHash.substr(0,2), 16); document.getElementById('hint_txt').innerText = `${tDict[currentLang].msg_hint} ${code}`; }
+
+    function checkStudentByte() {
+        let v = +document.getElementById('stu_calc').value; let m = parseInt(targetHash.substr(0,2), 16);
+        let exp = Number(BigInt(m)**BigInt(E) % BigInt(acN));
+        if(v === exp) {
+            showToast(tDict[currentLang].msg_s1_ok, 'success');
+            let b = document.getElementById('sb_0'); b.classList.remove('highlight-blink'); b.classList.add('filled'); b.querySelector('.b-val').innerText = exp;
+            document.getElementById('interactive_block').style.display = 'none'; document.getElementById('autofill_block').style.display = 'block';
+        } else { showToast(tDict[currentLang].msg_s1_err, 'error'); }
+    }
+
+    function cascadeFill() {
+        document.getElementById('autofill_block').style.display = 'none'; let i = 1; 
+        function fillNext() {
+            if(i >= 32) {
+                document.getElementById('step3').classList.remove('active-step'); document.getElementById('step4').classList.remove('locked'); document.getElementById('step4').classList.add('active-step');
+                document.getElementById('rec_txt').value = document.getElementById('ac_txt').value; showToast(tDict[currentLang].msg_sig_ok, 'success'); return;
+            }
+            let m = parseInt(targetHash.substr(i*2,2), 16); let b = document.getElementById('sb_'+i);
+            b.classList.add('filled'); b.querySelector('.b-val').innerText = Number(BigInt(m)**BigInt(E) % BigInt(acN)); i++; setTimeout(fillNext, 30); 
+        }
+        fillNext();
+    }
+
+    function runVerification() {
+        let env = document.getElementById('env_obj'), beam = document.getElementById('env_beam'), resBox = document.getElementById('ver_result'), finalBox = document.getElementById('final_box');
+        resBox.style.display = 'none'; env.classList.remove('move-envelope'); env.offsetWidth; env.classList.add('move-envelope');
+        beam.style.width = '0'; setTimeout(()=> beam.style.width = '100%', 10);
+
+        setTimeout(async () => {
+            resBox.style.display = 'block'; let recTxt = document.getElementById('rec_txt').value; let h2 = await sha256(recTxt);
+            typeWriter(document.getElementById('hash_from_sig'), targetHash, 10); typeWriter(document.getElementById('hash_from_txt'), h2, 10);
+
+            setTimeout(() => {
+                if(targetHash === h2) {
+                    finalBox.style.background = 'rgba(16, 185, 129, 0.2)'; finalBox.style.color = 'var(--accent)'; finalBox.style.border = '2px solid var(--accent)';
+                    finalBox.innerHTML = tDict[currentLang].msg_ver_ok_t; blastConfetti(); showToast(tDict[currentLang].msg_success, "success");
+                } else {
+                    finalBox.style.background = 'rgba(239, 68, 68, 0.2)'; finalBox.style.color = '#ef4444'; finalBox.style.border = '2px solid #ef4444';
+                    finalBox.innerHTML = tDict[currentLang].msg_ver_err_t; finalBox.classList.add('shake-err'); setTimeout(()=>finalBox.classList.remove('shake-err'),500); showToast(tDict[currentLang].msg_fake, "error");
+                }
+            }, 1000);
+        }, 3500);
+    }
+
+    // --- ЛОГИКА: РЕАЛЬНЫЙ МИР И МАТРИЦА ---
+    async function runProMode() {
+        let txt = document.getElementById('rw_txt').value, algo = document.getElementById('rw_algo').value, hAlgo = document.getElementById('rw_hash').value;
+        document.getElementById('rw_pub').innerText = tDict[currentLang].msg_gk; document.getElementById('rw_hash_out').innerText = tDict[currentLang].msg_gh; document.getElementById('rw_sig').innerText = tDict[currentLang].msg_gs;
+
+        let baseHash = await sha256(txt); let hashOut = baseHash;
+        if(hAlgo.includes("512")) { hashOut = baseHash + await sha256(txt+"512"); } else if (hAlgo === "BLAKE3") { hashOut = await sha256("blake3"+txt); } else if (hAlgo === "STREEBOG") { hashOut = await sha256("streebog"+txt); }
+
+        setTimeout(async () => {
+            let pub = "", sig = ""; let r1 = await sha256(txt+"1"), r2 = await sha256(txt+"2"), r3 = await sha256(txt+"3");
+            if (algo.startsWith("RSA")) {
+                let size = parseInt(algo.split('-')[1]); pub = "3082010A0282010100" + r1 + r2 + r3 + "0203010001";
+                if(size >= 3072) pub += await sha256("rsa3"); if(size == 4096) pub += await sha256("rsa4");
+                sig = "7F8B" + r1 + r2 + r3; if(size >= 3072) sig += await sha256("sig3"); if(size == 4096) sig += await sha256("sig4");
+            } else if (algo.startsWith("ECDSA")) {
+                let prefix = algo.includes("SECP") ? "02" : "04"; pub = prefix + r1 + (prefix==="04" ? r2 : ""); sig = "3045022100" + r1 + "0220" + r2; 
+            } else if (algo === "ED25519") { pub = r1; sig = r1 + r2; } else if (algo === "GOST") { pub = "04" + r1 + r2; sig = r1 + r2; }
+            typeWriter(document.getElementById('rw_pub'), pub.toUpperCase(), 1); typeWriter(document.getElementById('rw_hash_out'), hashOut.toUpperCase(), 3); typeWriter(document.getElementById('rw_sig'), sig.toUpperCase(), 1);
+        }, 500);
+    }
+
+    function initMatrix() {
+        const c = document.getElementById('matrixCanvas'), ctx = c.getContext('2d'); c.style.opacity = '0.15';
+        c.width = c.parentElement.clientWidth; c.height = c.parentElement.clientHeight;
+        const letters = "01".split(""), fontSize = 14, cols = c.width/fontSize; const drops = []; for(let x=0; x<cols; x++) drops[x]=1;
+        function draw() {
+            ctx.fillStyle = document.body.classList.contains('dark-mode') ? "rgba(30, 41, 59, 0.1)" : "rgba(255, 255, 255, 0.1)"; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillStyle = "#10b981"; ctx.font = fontSize + "px monospace";
+            for(let i=0; i<drops.length; i++) {
+                let txt = letters[Math.floor(Math.random()*letters.length)]; ctx.fillText(txt, i*fontSize, drops[i]*fontSize);
+                if(drops[i]*fontSize > c.height && Math.random() > 0.95) drops[i] = 0; drops[i]++;
+            }
+        }
+        if(!window.matrixInt) window.matrixInt = setInterval(draw, 50);
+    }
+</script>
+
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обучающая платформа: ЭЦП PRO</title>
+    <style>
+        /* ПЕРЕМЕННЫЕ И ТЕМЫ */
+        :root { 
+            --primary: #1e3a8a; --secondary: #3b82f6; --accent: #10b981; 
+            --bg: #f3f4f6; --text: #1f2937; --box-bg: #ffffff; 
+            --border: #e5e7eb; --input-bg: #f9fafb; --shadow: rgba(0,0,0,0.1); 
+            --glow: rgba(59, 130, 246, 0.3); --hex-color: #34d399;
+            transition: all 0.4s ease;
+        }
+        body.dark-mode {
+            --primary: #60a5fa; --secondary: #2563eb; --accent: #34d399; 
+            --bg: #0f172a; --text: #f8fafc; --box-bg: #1e293b; 
+            --border: #334155; --input-bg: #0f172a; --shadow: rgba(0,0,0,0.5); 
+            --glow: rgba(96, 165, 250, 0.2); --hex-color: #10b981;
+        }
+
+        /* БАЗА */
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; overflow-x: hidden; }
+        .main-container { max-width: 1000px; width: 100%; position: relative; z-index: 2; } 
+        h1, h2, h3, h4, h5 { color: var(--primary); transition: color 0.4s; margin-top: 0; }
+        h1 { border-bottom: 3px solid var(--secondary); padding-bottom: 10px; margin-bottom: 30px; animation: slideDown 0.8s ease-out; }
+
+        /* ВЕРХНЯЯ ПАНЕЛЬ */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: fadeIn 1s; }
+        .controls-group { display: flex; gap: 10px; }
+
+        /* КНОПКИ И ИНПУТЫ */
+        .btn { background: var(--secondary); color: white; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 10px var(--shadow); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; background: rgba(255,255,255,0.5); opacity: 0; border-radius: 100%; transform: scale(1) translate(-50%, -50%); transform-origin: 50% 50%; }
+        .btn:focus:not(:active)::after { animation: ripple 1s ease-out; }
+        .btn:hover { background: var(--primary); transform: translateY(-2px); box-shadow: 0 6px 15px var(--glow); }
+        .btn-accent { background: var(--accent); }
+        .btn-accent:hover { background: #059669; }
+        .btn-outline { background: transparent; border: 2px solid var(--secondary); color: var(--text); }
+        .btn-outline:hover { background: var(--secondary); color: white; }
+        .btn-menu { flex: 1; min-height: 50px; }
+
+        input, select { padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 16px; background: var(--input-bg); color: var(--text); transition: all 0.3s; margin: 5px; }
+        input:focus, select:focus { border-color: var(--secondary); outline: none; box-shadow: 0 0 10px var(--glow); transform: translateY(-2px); }
+        .wide { width: calc(100% - 25px); }
+        optgroup { font-weight: bold; color: var(--primary); background: var(--box-bg); }
+        option { color: var(--text); }
+
+        /* КАРТОЧКИ И ПАНЕЛИ */
+        .view-panel { transition: opacity 0.5s ease, transform 0.5s ease; opacity: 1; transform: translateY(0); display: block; }
+        .view-panel.hidden { opacity: 0; transform: translateY(20px); display: none; }
+        
+        .card { background: var(--box-bg); border: 2px solid var(--border); border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: 0 8px 20px var(--shadow); transition: all 0.4s; position: relative; }
+        .card.locked { opacity: 0.4; pointer-events: none; filter: grayscale(50%); transform: scale(0.98); }
+        .card.active-step { opacity: 1; pointer-events: auto; filter: none; border-color: var(--secondary); transform: scale(1); box-shadow: 0 0 20px var(--glow); }
+        .step-badge { background: var(--secondary); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.9em; margin-right: 10px; box-shadow: 0 2px 5px var(--shadow); }
+
+        /* ТЕОРИЯ И АНИМАЦИЯ СЕЙФА */
+        .theory-highlight { font-weight: bold; color: var(--secondary); background: rgba(59, 130, 246, 0.1); padding: 2px 6px; border-radius: 4px; }
+        
+        .safe-animation-container { background: var(--input-bg); border: 2px dashed var(--border); border-radius: 12px; height: 220px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin: 20px 0; box-shadow: inset 0 4px 10px var(--shadow); }
+        
+        .safe-box { width: 120px; height: 120px; background: #64748b; border: 4px solid #334155; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 5; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .safe-box::before { content: ''; position: absolute; width: 90%; height: 90%; border: 2px solid #94a3b8; border-radius: 6px; }
+        
+        .safe-lock { font-size: 40px; z-index: 6; transition: transform 0.3s; }
+        .safe-lock.shake { animation: lockShake 0.4s ease; }
+        
+        .safe-doc { font-size: 50px; position: absolute; left: -100px; z-index: 4; animation: docFlow 8s infinite linear; }
+        
+        .key { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: bold; position: absolute; z-index: 7; padding: 8px 15px; border-radius: 20px; color: white; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .key-pub { background: #10b981; right: -200px; animation: keyPubFlow 8s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+        .key-priv { background: #ef4444; left: -200px; flex-direction: row-reverse; animation: keyPrivFlow 8s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* ВЫВОД HEX-ДАННЫХ */
+        .hex-area { background: #0f172a; color: var(--hex-color); padding: 15px; border-radius: 8px; font-family: 'Courier New', monospace; word-break: break-all; margin-top: 10px; font-size: 14px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); cursor: pointer; transition: all 0.3s; position: relative; }
+        .hex-area:hover { box-shadow: inset 0 2px 15px var(--glow); text-shadow: 0 0 5px var(--hex-color); }
+        .hex-area::before { content: attr(data-tooltip); position: absolute; top: 5px; right: 10px; font-size: 10px; color: #64748b; opacity: 0; transition: opacity 0.3s; }
+        .hex-area:hover::before { opacity: 1; }
+
+        /* СЕТКА БАЙТОВ */
+        .signature-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin: 20px 0; }
+        @media(max-width: 768px) { .signature-grid { grid-template-columns: repeat(4, 1fr); } }
+        .byte-box { background: var(--input-bg); border: 2px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; font-family: monospace; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+        .byte-box span { font-size: 10px; color: #64748b; display: block; margin-bottom: 5px; }
+        .byte-box .b-val { font-size: 16px; font-weight: bold; }
+        .byte-box.highlight-blink { border-color: #ef4444; background: #fee2e2; animation: pulseRed 1.5s infinite; color: #7f1d1d; transform: scale(1.05); z-index: 10; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+        .byte-box.filled { border-color: var(--accent); background: rgba(16, 185, 129, 0.1); transform: scale(1); animation: popIn 0.4s ease forwards; }
+
+        /* АНИМАЦИЯ КОНВЕРТА */
+        .envelope-container { height: 100px; position: relative; background: var(--input-bg); border-radius: 12px; margin: 20px 0; overflow: hidden; border: 2px dashed var(--border); }
+        .envelope { width: 140px; height: 60px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-radius: 6px; position: absolute; top: 20px; left: -150px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 5; }
+        .envelope::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 30px; background: rgba(255,255,255,0.2); clip-path: polygon(0 0, 50% 100%, 100% 0); }
+        .move-envelope { animation: flyEnvelope 3.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .beam { position: absolute; top: 48px; left: 0; height: 4px; background: var(--secondary); box-shadow: 0 0 10px var(--secondary); width: 0; opacity: 0.5; transition: width 3.5s linear; }
+
+        /* КАЛЬКУЛЯТОР */
+        .calc-drawer { position: fixed; top: 100px; right: -320px; width: 300px; background: #1e293b; padding: 20px; border-radius: 16px 0 0 16px; box-shadow: -10px 10px 30px rgba(0,0,0,0.5); z-index: 1000; transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #334155; }
+        .calc-drawer.open { right: 0; }
+        .calc-toggle { position: absolute; left: -50px; top: 20px; width: 50px; height: 50px; background: var(--secondary); color: white; border: none; border-radius: 12px 0 0 12px; cursor: pointer; box-shadow: -4px 4px 10px rgba(0,0,0,0.2); transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+        .calc-toggle:hover { background: var(--primary); width: 60px; left: -60px; }
+        .calc-toggle svg { transition: transform 0.3s ease; }
+        .calc-display { background: #0f172a; color: #10b981; font-family: monospace; font-size: 24px; padding: 15px; text-align: right; border-radius: 8px; margin-bottom: 15px; box-shadow: inset 0 4px 6px rgba(0,0,0,0.5); overflow-x: auto; }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .c-btn { background: #334155; border: none; color: white; padding: 15px 0; font-size: 18px; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .c-btn:hover { background: #475569; transform: translateY(-2px); }
+        .c-btn.op { background: var(--secondary); }
+        .c-btn.eq { background: var(--accent); grid-column: span 2; }
+        .c-btn.cl { background: #ef4444; grid-column: span 2; }
+
+        /* TOAST УВЕДОМЛЕНИЯ */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 15px 25px; border-radius: 8px; color: white; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.3); animation: slideInRight 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; display: flex; align-items: center; gap: 10px; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.info { background: #3b82f6; }
+        .toast.fade-out { animation: fadeOutRight 0.5s ease forwards; }
+
+        /* МАТРИЦА (КАНВАС) */
+        #matrixCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; pointer-events: none; transition: opacity 1s; border-radius: 12px; }
+
+        /* КЛЮЧЕВЫЕ КАДРЫ АНИМАЦИЙ */
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulseRed { 0%, 100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0); } 50% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.6); } }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes flyEnvelope { 0% { left: -150px; transform: scale(0.8) rotate(-5deg); } 20% { left: 50px; transform: scale(1) rotate(0); } 80% { left: calc(100% - 190px); transform: scale(1) rotate(0); opacity: 1; } 100% { left: calc(100% + 50px); transform: scale(0.8) rotate(5deg); opacity: 0; } }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @keyframes ripple { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(20); opacity: 0; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+        .shake-err { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; border-color: #ef4444 !important; }
+        
+        /* Анимации сейфа */
+        @keyframes docFlow { 
+            0%, 15% { left: -100px; opacity: 0; } 25% { left: calc(50% - 25px); opacity: 1; transform: scale(1); } 
+            26%, 74% { left: calc(50% - 25px); opacity: 0; transform: scale(0.5); } 
+            75% { left: calc(50% - 25px); opacity: 1; transform: scale(1); } 85%, 100% { left: 100%; opacity: 0; } 
+        }
+        @keyframes keyPubFlow { 
+            0%, 25% { right: -200px; } 35% { right: calc(50% - 60px); transform: scale(1.2); } 
+            40% { right: calc(50% - 60px); transform: scale(1.2) rotate(15deg); } 45%, 100% { right: -200px; transform: scale(1); } 
+        }
+        @keyframes keyPrivFlow { 
+            0%, 55% { left: -200px; } 65% { left: calc(50% - 60px); transform: scaleX(-1) scale(1.2); } 
+            70% { left: calc(50% - 60px); transform: scaleX(-1) scale(1.2) rotate(-15deg); } 75%, 100% { left: -200px; transform: scaleX(-1) scale(1); } 
+        }
+        @keyframes lockShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+
+        /* КОНФЕТТИ */
+        .confetti { position: fixed; width: 10px; height: 10px; background-color: #f00; z-index: 9998; animation: fall 3s linear forwards; pointer-events: none; }
+        @keyframes fall { 0% { transform: translateY(-100px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="calc-drawer" id="calcDrawer">
+    <button class="calc-toggle" id="calcToggleBtn" onclick="toggleCalc()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="16" y1="14" x2="16" y2="18"></line>
+            <path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path>
+            <path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path>
+        </svg>
+    </button>
+    <div style="color: white; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line>
+            <path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path>
+            <path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path>
+        </svg>
+        <span data-i18n="c_title">Крипто-Калькулятор</span>
+    </div>
+    <div class="calc-display" id="calcDisp">0</div>
+    <div class="calc-grid">
+        <button class="c-btn" onclick="cInp('7')">7</button><button class="c-btn" onclick="cInp('8')">8</button><button class="c-btn" onclick="cInp('9')">9</button><button class="c-btn op" onclick="cInp('+')">+</button>
+        <button class="c-btn" onclick="cInp('4')">4</button><button class="c-btn" onclick="cInp('5')">5</button><button class="c-btn" onclick="cInp('6')">6</button><button class="c-btn op" onclick="cInp('-')">-</button>
+        <button class="c-btn" onclick="cInp('1')">1</button><button class="c-btn" onclick="cInp('2')">2</button><button class="c-btn" onclick="cInp('3')">3</button><button class="c-btn op" onclick="cInp('*')">×</button>
+        <button class="c-btn" onclick="cInp('0')">0</button><button class="c-btn" onclick="cInp('(')">(</button><button class="c-btn" onclick="cInp(')')">)</button><button class="c-btn op" onclick="cInp('/')">÷</button>
+        <button class="c-btn cl" onclick="cClr()" data-i18n="c_reset">Сброс</button><button class="c-btn eq" onclick="cEval()">=</button>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="top-bar">
+        <h1 data-i18n="title" style="margin-bottom: 0;">ЭЦП & Криптография PRO</h1>
+        <div class="controls-group">
+            <button class="btn btn-outline" id="langBtn" onclick="toggleLang()">EN</button>
+            <button class="btn btn-outline" id="themeBtn" onclick="toggleTheme()">🌙 Темная тема</button>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
+        <button class="btn active btn-menu" id="btn_theory" onclick="setMode('theory')" data-i18n="btn_theory">📚 Теория (Как работает)</button>
+        <button class="btn btn-outline btn-menu" id="btn_acad" onclick="setMode('acad')" data-i18n="btn_acad">🎓 Учебный (Тренажер)</button>
+        <button class="btn btn-outline btn-menu" id="btn_real" onclick="setMode('real')" data-i18n="btn_real">🌐 Реальный Мир (PRO)</button>
+    </div>
+
+    <div id="panel_theory" class="view-panel">
+        <div class="card active-step">
+            <h2 data-i18n="th_title">Что такое ЭЦП и как она работает?</h2>
+            <p data-i18n="th_intro">Электронная цифровая подпись (ЭЦП) решает три главные проблемы в интернете: <b>Авторство</b> (это точно ты?), <b>Целостность</b> (документ не подменили?) и <b>Неотрекаемость</b> (ты не сможешь сказать "это не я"). ЭЦП стоит на двух «китах».</p>
+
+            <h3 data-i18n="th_h1">Кит 1: Хэширование (SHA) — «Цифровой отпечаток пальца»</h3>
+            <p data-i18n="th_p1">Представь себе идеальную мясорубку. Ты закидываешь туда целый том «Войны и мира» или короткое слово «Привет», а на выходе всегда получаешь ровный кусок фарша длиной ровно 256 бит. Если изменить хоть одну букву — хэш изменится до неузнаваемости. Мы подписываем не сам документ (это слишком долго), а его <span class="theory-highlight">уникальный хэш</span>.</p>
+
+            <h3 data-i18n="th_h2">Кит 2: Асимметричная криптография (RSA/ECDSA) — «Сейф с двумя ключами»</h3>
+            <p data-i18n="th_p2">У каждого пользователя есть ДВА математически связанных ключа. То, что закрыто одним ключом, можно открыть ТОЛЬКО вторым.</p>
+            <ul>
+                <li data-i18n="th_li1"><b>Приватный ключ:</b> Хранится только у тебя (в секрете). Им ты "запираешь" подпись.</li>
+                <li data-i18n="th_li2"><b>Публичный ключ:</b> Доступен всем. Любой может взять его, чтобы "отпереть" твою подпись и убедиться, что ее оставил именно ты.</li>
+            </ul>
+
+            <div class="safe-animation-container">
+                <div class="safe-doc">📄</div>
+                <div class="safe-box">
+                    <div class="safe-lock" id="safe_lock_icon">🔓</div>
+                </div>
+                <div class="key key-pub" data-i18n="th_kpub"><span>🔑</span> Публичный (Закрывает)</div>
+                <div class="key key-priv" data-i18n="th_kpriv">Приватный (Открывает) <span>🔑</span></div>
+            </div>
+            
+            <p style="text-align: center; color: #64748b; font-size: 0.9em;" data-i18n="th_anim_sub">⬆️ <i>Так работает асимметричное шифрование. Сообщение запирается открытым ключом, а прочитать его можно только секретным. В случае с ЭЦП всё наоборот: ты запираешь подпись своим секретным ключом, а любой человек открывает её твоим публичным.</i></p>
+        </div>
+    </div>
+
+    <div id="panel_acad" class="view-panel hidden">
+        <div class="card active-step" id="step1">
+            <h3 data-i18n="s1_h"><span class="step-badge">Этап 1</span> База RSA: Модуль системы</h3>
+            <p data-i18n="s1_p">Установим математическую основу. $p$ и $q$ — простые числа.</p>
+            <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+                <label>p = <input type="number" id="ac_p" value="11" style="width:70px;"></label>
+                <label>q = <input type="number" id="ac_q" value="13" style="width:70px;"></label>
+                <span style="font-weight:bold; color:var(--primary);">➤</span>
+                <input type="number" id="ac_n" data-i18n-ph="s1_ph" placeholder="Вычислите n (p × q)" style="width: 200px;">
+                <button class="btn btn-accent" onclick="checkStep1()" data-i18n="s1_btn">Подтвердить ключи</button>
+            </div>
+        </div>
+
+        <div class="card locked" id="step2">
+            <h3 data-i18n="s2_h"><span class="step-badge">Этап 2</span> Хэширование SHA-256</h3>
+            <p data-i18n="s2_p">Введи текст. Хэш-функция мгновенно сожмет его до 256 бит (32 байта).</p>
+            <input type="text" id="ac_txt" class="wide" value="Договор №100500" oninput="debounceHash()">
+            <div class="hex-area" id="ac_hash_box" onclick="copyHex(this)" data-tooltip="📋 Кликни, чтобы скопировать" data-i18n="s2_wait">Ожидание ввода...</div>
+        </div>
+
+        <div class="card locked" id="step3">
+            <h3 data-i18n="s3_h"><span class="step-badge">Этап 3</span> Формирование подписи (S = H<sup>E</sup> mod n)</h3>
+            <p data-i18n="s3_p">Экспонента <b>E = 7</b>. Реальный хэш состоит из 32 ячеек. Вычислим первую вручную!</p>
+            
+            <div class="signature-grid" id="sig_grid"></div>
+
+            <div id="interactive_block" style="background: rgba(59, 130, 246, 0.1); padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px solid var(--secondary);">
+                <button class="btn btn-outline" onclick="showHint()" data-i18n="s3_hint">👀 Показать ASCII-код первого символа</button>
+                <span id="hint_txt" style="margin-left: 10px; font-weight:bold;"></span>
+                <br><br>
+                <input type="number" id="stu_calc" data-i18n-ph="s3_ph" placeholder="Ваш ответ">
+                <button class="btn btn-accent" onclick="checkStudentByte()" data-i18n="s3_btn">Записать в S1</button>
+            </div>
+
+            <div id="autofill_block" style="display:none; margin-top: 15px;">
+                <p style="color:var(--accent); font-weight:bold; font-size:1.1em;" data-i18n="s3_win">🎉 Великолепно! Расчет верен.</p>
+                <button class="btn" onclick="cascadeFill()" data-i18n="s3_auto">⚡ Заполнить S2...S32 автоматически (Каскад)</button>
+            </div>
+        </div>
+
+        <div class="card locked" id="step4">
+            <h3 data-i18n="s4_h"><span class="step-badge">Этап 4</span> Передача и Верификация</h3>
+            <p data-i18n="s4_p">Текст полученный адресатом (попробуй изменить его, чтобы сымитировать атаку):</p>
+            <input type="text" id="rec_txt" class="wide" value="">
+            <br><br>
+            <button class="btn btn-accent" onclick="runVerification()" data-i18n="s4_btn">Отправить конверт & Проверить</button>
+
+            <div class="envelope-container" id="env_cont">
+                <div class="beam" id="env_beam"></div>
+                <div style="display:flex; justify-content:space-between; padding:0 30px; height:100%; align-items:center; font-weight:bold; z-index:2; position:relative; color:#64748b;">
+                    <span data-i18n="s4_snd">📤 Отправитель</span><span data-i18n="s4_net">🌐 Сеть</span><span data-i18n="s4_rcv">📥 Получатель</span>
+                </div>
+                <div class="envelope" id="env_obj" data-i18n="s4_env">📁 Документ<br>✍️ ЭЦП</div>
+            </div>
+
+            <div id="ver_result" style="display:none; margin-top:20px; animation: slideDown 0.5s;">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <div style="background:var(--input-bg); padding:15px; border-radius:8px; border:1px solid var(--border);">
+                        <h4 data-i18n="s4_h1">Хэш №1 (Из подписи)</h4>
+                        <div class="hex-area" id="hash_from_sig" data-tooltip="📋 Кликни, чтобы скопировать" style="font-size:12px;">...</div>
+                    </div>
+                    <div style="background:var(--input-bg); padding:15px; border-radius:8px; border:1px solid var(--border);">
+                        <h4 data-i18n="s4_h2">Хэш №2 (От текста)</h4>
+                        <div class="hex-area" id="hash_from_txt" data-tooltip="📋 Кликни, чтобы скопировать" style="font-size:12px;">...</div>
+                    </div>
+                </div>
+                <div id="final_box" style="margin-top:20px; padding:20px; border-radius:8px; text-align:center; font-size:1.2em; font-weight:bold; transition:all 0.5s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel_real" class="view-panel hidden card active-step" style="overflow:hidden;">
+        <canvas id="matrixCanvas"></canvas>
+        <div style="position:relative; z-index:2;">
+            <h3 data-i18n="rw_h">Промышленная криптография</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;">
+                <div>
+                    <label style="font-weight:bold;" data-i18n="rw_l1">Алгоритм подписи (Асимметричный):</label>
+                    <select id="rw_algo" class="wide" onchange="runProMode()">
+                        <optgroup data-i18n-label="rw_og1" label="Эллиптические кривые (Современные)">
+                            <option data-i18n="rw_o1" value="ED25519">Ed25519 (Сверхбыстрый стандарт SSH / Backend)</option>
+                            <option data-i18n="rw_o2" value="ECDSA-P256">ECDSA P-256 (Стандарт веба / NIST)</option>
+                            <option data-i18n="rw_o3" value="ECDSA-SECP">ECDSA secp256k1 (Стандарт Bitcoin / Crypto)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og2" label="Национальные стандарты">
+                            <option data-i18n="rw_o4" value="GOST">ГОСТ Р 34.10-2012 (Стандарт ЭЦП РК и СНГ)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og3" label="Классика (RSA)">
+                            <option data-i18n="rw_o5" value="RSA-4096">RSA-4096 (Максимальная защита)</option>
+                            <option data-i18n="rw_o6" value="RSA-3072">RSA-3072 (Текущий минимум)</option>
+                            <option data-i18n="rw_o7" value="RSA-2048">RSA-2048 (Устаревающий стандарт)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight:bold;" data-i18n="rw_l2">Алгоритм хэширования:</label>
+                    <select id="rw_hash" class="wide" onchange="runProMode()">
+                        <optgroup data-i18n-label="rw_og4" label="Семейство SHA-2">
+                            <option data-i18n="rw_o8" value="SHA256">SHA-256 (Базовый стандарт 256-bit)</option>
+                            <option data-i18n="rw_o9" value="SHA512">SHA-512 (Повышенная стойкость 512-bit)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og5" label="Сверхбыстрые">
+                            <option data-i18n="rw_o10" value="BLAKE3">BLAKE3 (Высокоскоростной современный хэш)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og6" label="Семейство SHA-3">
+                            <option data-i18n="rw_o11" value="SHA3-256">SHA3-256 (Keccak 256-bit)</option>
+                            <option data-i18n="rw_o12" value="SHA3-512">SHA3-512 (Keccak 512-bit)</option>
+                        </optgroup>
+                        <optgroup data-i18n-label="rw_og7" label="Национальные стандарты">
+                            <option data-i18n="rw_o13" value="STREEBOG">Стрибог (ГОСТ Р 34.11-2012)</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+            
+            <input type="text" id="rw_txt" class="wide" value="Транзакция $1,000,000" oninput="runProMode()">
+            
+            <h5 style="margin-top:20px;" data-i18n="rw_pub_l">🔑 Public Key (Hex):</h5>
+            <div class="hex-area" id="rw_pub" onclick="copyHex(this)" data-tooltip="📋 Кликни, чтобы скопировать">Генерация...</div>
+            
+            <h5 style="margin-top:15px;" data-i18n="rw_hash_l">📝 Hash:</h5>
+            <div class="hex-area" id="rw_hash_out" onclick="copyHex(this)" data-tooltip="📋 Кликни, чтобы скопировать">Генерация...</div>
+            
+            <h5 style="margin-top:15px;" data-i18n="rw_sig_l">🛡️ Digital Signature:</h5>
+            <div class="hex-area" id="rw_sig" onclick="copyHex(this)" data-tooltip="📋 Кликни, чтобы скопировать" style="color:var(--accent);">Генерация...</div>
+
+            <hr style="border-color: rgba(148, 163, 184, 0.2); margin: 30px 0;">
+            <h4 data-i18n="rw_ver_title">Проверка подписи (Сторона получателя)</h4>
+            <p data-i18n="rw_ver_desc" style="font-size: 0.95em; color: #64748b;">Попробуйте изменить текст ниже, чтобы сымитировать перехват и изменение документа хакером:</p>
+            <input type="text" id="rw_rec_txt" class="wide" value="">
+            <button class="btn btn-outline" style="margin-top: 15px; border-color: var(--accent); color: var(--accent);" onmouseover="this.style.background='var(--accent)'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='var(--accent)';" onclick="verifyProMode()">
+                <span data-i18n="rw_ver_btn">🔍 Проверить подпись</span>
+            </button>
+            
+            <div id="rw_ver_result" style="display:none; margin-top:20px; padding:15px; border-radius:8px; border:2px dashed var(--border); background: rgba(15, 23, 42, 0.4);">
+                <div style="margin-bottom: 10px;">
+                    <strong data-i18n="rw_ver_h1">Хэш полученного документа:</strong>
+                    <div class="hex-area" id="rw_rec_hash" style="font-size:12px; margin-top:5px; background: rgba(0,0,0,0.3); box-shadow: none;">...</div>
+                </div>
+                <div id="rw_final_box" style="padding:15px; border-radius:8px; text-align:center; font-size:1.1em; font-weight:bold; margin-top:15px; transition: all 0.3s;"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- ЛОГИКА АНИМАЦИИ СЕЙФА (Смена иконок замка) ---
+    function syncSafeAnimation() {
+        const lock = document.getElementById('safe_lock_icon');
+        setInterval(() => {
+            setTimeout(() => { lock.innerText = '🔒'; lock.classList.add('shake'); setTimeout(()=>lock.classList.remove('shake'), 400); }, 3000); 
+            setTimeout(() => { lock.innerText = '🔓'; lock.classList.add('shake'); setTimeout(()=>lock.classList.remove('shake'), 400); }, 5700); 
+        }, 8000);
+    }
+    syncSafeAnimation();
+
+    // --- СЛОВАРЬ (i18n) ---
+    let currentLang = 'ru';
+    const tDict = {
+        ru: {
+            title: "ЭЦП & Криптография PRO", theme_d: "🌙 Темная тема", theme_l: "☀️ Светлая тема",
+            btn_theory: "📚 Теория (Как работает)", btn_acad: "🎓 Учебный (Тренажер)", btn_real: "🌐 Реальный Мир (PRO)",
+            th_title: "Что такое ЭЦП и как она работает?", th_intro: "Электронная цифровая подпись (ЭЦП) решает три главные проблемы в интернете: <b>Авторство</b> (это точно ты?), <b>Целостность</b> (документ не подменили?) и <b>Неотрекаемость</b> (ты не сможешь сказать 'это не я'). ЭЦП стоит на двух «китах».",
+            th_h1: "Кит 1: Хэширование (SHA) — «Цифровой отпечаток пальца»", th_p1: "Представь себе идеальную мясорубку. Ты закидываешь туда целый том «Войны и мира» или короткое слово «Привет», а на выходе всегда получаешь ровный кусок фарша длиной ровно 256 бит. Если изменить хоть одну букву — хэш изменится до неузнаваемости. Мы подписываем не сам документ (это слишком долго), а его <span class='theory-highlight'>уникальный хэш</span>.",
+            th_h2: "Кит 2: Асимметричная криптография (RSA/ECDSA) — «Сейф с двумя ключами»", th_p2: "У каждого пользователя есть ДВА математически связанных ключа. То, что закрыто одним ключом, можно открыть ТОЛЬКО вторым.",
+            th_li1: "<b>Приватный ключ:</b> Хранится только у тебя (в секрете). Им ты 'запираешь' подпись.", th_li2: "<b>Публичный ключ:</b> Доступен всем. Любой может взять его, чтобы 'отпереть' твою подпись и убедиться, что ее оставил именно ты.",
+            th_kpub: "<span>🔑</span> Публичный (Закрывает)", th_kpriv: "Приватный (Открывает) <span>🔑</span>", th_anim_sub: "⬆️ <i>Так работает асимметричное шифрование. Сообщение запирается открытым ключом, а прочитать его можно только секретным. В случае с ЭЦП всё наоборот: ты запираешь подпись своим секретным ключом, а любой человек открывает её твоим публичным.</i>",
+            c_title: "Крипто-Калькулятор", c_reset: "Сброс",
+            s1_h: "<span class='step-badge'>Этап 1</span> База RSA: Модуль системы", s1_p: "Установим математическую основу. $p$ и $q$ — простые числа.", s1_btn: "Подтвердить ключи", s1_ph: "Вычислите n (p × q)",
+            s2_h: "<span class='step-badge'>Этап 2</span> Хэширование SHA-256", s2_p: "Введи текст. Хэш-функция мгновенно сожмет его до 256 бит (32 байта).", s2_wait: "Ожидание ввода...",
+            s3_h: "<span class='step-badge'>Этап 3</span> Формирование подписи (S = H<sup>E</sup> mod n)", s3_p: "Экспонента <b>E = 7</b>. Реальный хэш состоит из 32 ячеек. Вычислим первую вручную!", s3_hint: "👀 Показать ASCII-код первого символа", s3_ph: "Ваш ответ", s3_btn: "Записать в S1", s3_win: "🎉 Великолепно! Расчет верен.", s3_auto: "⚡ Заполнить S2...S32 автоматически (Каскад)",
+            s4_h: "<span class='step-badge'>Этап 4</span> Передача и Верификация", s4_p: "Текст полученный адресатом (попробуй изменить его, чтобы сымитировать атаку):", s4_btn: "Отправить конверт & Проверить", s4_snd: "📤 Отправитель", s4_net: "🌐 Сеть", s4_rcv: "📥 Получатель", s4_env: "📁 Документ<br>✍️ ЭЦП", s4_h1: "Хэш №1 (Из подписи)", s4_h2: "Хэш №2 (От текста)",
+            rw_h: "Промышленная криптография", rw_l1: "Алгоритм подписи (Асимметричный):", rw_l2: "Алгоритм хэширования:",
+            rw_og1: "Эллиптические кривые (Современные)", rw_og2: "Национальные стандарты", rw_og3: "Классика (RSA)",
+            rw_o1: "Ed25519 (Сверхбыстрый стандарт SSH / Backend)", rw_o2: "ECDSA P-256 (Стандарт веба / NIST)", rw_o3: "ECDSA secp256k1 (Стандарт Bitcoin / Crypto)", rw_o4: "ГОСТ Р 34.10-2012 (Стандарт ЭЦП РК и СНГ)", rw_o5: "RSA-4096 (Максимальная защита)", rw_o6: "RSA-3072 (Текущий минимум)", rw_o7: "RSA-2048 (Устаревающий стандарт)",
+            rw_og4: "Семейство SHA-2", rw_og5: "Сверхбыстрые", rw_og6: "Семейство SHA-3", rw_og7: "Национальные стандарты",
+            rw_o8: "SHA-256 (Базовый стандарт 256-bit)", rw_o9: "SHA-512 (Повышенная стойкость 512-bit)", rw_o10: "BLAKE3 (Высокоскоростной современный хэш)", rw_o11: "SHA3-256 (Keccak 256-bit)", rw_o12: "SHA3-512 (Keccak 512-bit)", rw_o13: "Стрибог (ГОСТ Р 34.11-2012)",
+            rw_pub_l: "🔑 Public Key (Hex):", rw_hash_l: "📝 Hash:", rw_sig_l: "🛡️ Digital Signature:", tooltip_copy: "📋 Кликни, чтобы скопировать",
+            rw_ver_title: "Проверка подписи (Сторона получателя)", rw_ver_desc: "Попробуйте изменить текст ниже, чтобы сымитировать перехват и изменение документа хакером:", rw_ver_btn: "🔍 Проверить подпись", rw_ver_h1: "Хэш полученного документа:",
+            msg_copy: "Скопировано в буфер!", msg_gen: "Генерация...", msg_ok_n: "Отлично! Модуль n =", msg_err_n: "Ошибка! Умножь p на q.", msg_hint: "Код в десятичной:", msg_s1_ok: "Байт S1 рассчитан верно!", msg_s1_err: "Неверно! Используй калькулятор слева.", msg_sig_ok: "Подпись сформирована!", msg_ver_ok_t: "✅ ВЕРИФИКАЦИЯ ПРОЙДЕНА. Документ подлинный!", msg_ver_err_t: "❌ ОШИБКА! Хэши не совпадают. Текст был изменен!", msg_success: "Успех!", msg_fake: "Обнаружена подделка!", msg_gk: "Генерация ключей...", msg_gh: "Вычисление хэша...", msg_gs: "Формирование подписи...", msg_chk: "Идет проверка...", calc_err: "Ошибка"
+        },
+        en: {
+            title: "EDS & Cryptography PRO", theme_d: "🌙 Dark Theme", theme_l: "☀️ Light Theme",
+            btn_theory: "📚 Theory (How it works)", btn_acad: "🎓 Academic (Simulator)", btn_real: "🌐 Real World (PRO)",
+            th_title: "What is EDS and how does it work?", th_intro: "Electronic Digital Signature (EDS) solves three main internet problems: <b>Authorship</b> (is it really you?), <b>Integrity</b> (was the document altered?) and <b>Non-repudiation</b> (you can't say 'it wasn't me'). EDS stands on two 'pillars'.",
+            th_h1: "Pillar 1: Hashing (SHA) — 'Digital Fingerprint'", th_p1: "Imagine a perfect meat grinder. You throw in the whole 'War and Peace' or a short word 'Hi', and you always get an exact 256-bit string. Change one letter — the hash changes beyond recognition. We don't sign the document itself (too slow), but its <span class='theory-highlight'>unique hash</span>.",
+            th_h2: "Pillar 2: Asymmetric Cryptography (RSA/ECDSA) — 'Safe with Two Keys'", th_p2: "Every user has TWO mathematically linked keys. What is locked by one key can ONLY be unlocked by the other.",
+            th_li1: "<b>Private key:</b> Kept only by you (secret). You 'lock' the signature with it.", th_li2: "<b>Public key:</b> Available to everyone. Anyone can take it to 'unlock' your signature and verify it was you.",
+            th_kpub: "<span>🔑</span> Public (Locks)", th_kpriv: "Private (Unlocks) <span>🔑</span>", th_anim_sub: "⬆️ <i>This is how asymmetric encryption works. A message is locked with a public key and can only be read with a private one. For EDS it is the opposite: you lock the signature with your private key, and anyone unlocks it with your public key.</i>",
+            c_title: "Crypto Calculator", c_reset: "Reset",
+            s1_h: "<span class='step-badge'>Step 1</span> RSA Base: System Modulus", s1_p: "Let's set the math foundation. $p$ and $q$ are prime numbers.", s1_btn: "Confirm Keys", s1_ph: "Calculate n (p × q)",
+            s2_h: "<span class='step-badge'>Step 2</span> SHA-256 Hashing", s2_p: "Enter text. The hash function instantly compresses it to 256 bits (32 bytes).", s2_wait: "Waiting for input...",
+            s3_h: "<span class='step-badge'>Step 3</span> Signature Formation (S = H<sup>E</sup> mod n)", s3_p: "Exponent <b>E = 7</b>. The real hash consists of 32 bytes. Let's calculate the first one manually!", s3_hint: "👀 Show ASCII code of the first char", s3_ph: "Your answer", s3_btn: "Save to S1", s3_win: "🎉 Excellent! Calculation is correct.", s3_auto: "⚡ Auto-fill S2...S32 (Cascade)",
+            s4_h: "<span class='step-badge'>Step 4</span> Transmission & Verification", s4_p: "Text received by addressee (try altering it to simulate an attack):", s4_btn: "Send Envelope & Verify", s4_snd: "📤 Sender", s4_net: "🌐 Network", s4_rcv: "📥 Receiver", s4_env: "📁 Document<br>✍️ EDS", s4_h1: "Hash #1 (From Signature)", s4_h2: "Hash #2 (From Text)",
+            rw_h: "Industrial Cryptography", rw_l1: "Signature Algorithm (Asymmetric):", rw_l2: "Hashing Algorithm:",
+            rw_og1: "Elliptic Curves (Modern)", rw_og2: "National Standards", rw_og3: "Classic (RSA)",
+            rw_o1: "Ed25519 (Ultra-fast SSH / Backend std)", rw_o2: "ECDSA P-256 (Web std / NIST)", rw_o3: "ECDSA secp256k1 (Bitcoin / Crypto std)", rw_o4: "GOST R 34.10-2012 (CIS EDS std)", rw_o5: "RSA-4096 (Maximum protection)", rw_o6: "RSA-3072 (Current minimum)", rw_o7: "RSA-2048 (Deprecating standard)",
+            rw_og4: "SHA-2 Family", rw_og5: "Ultra-fast", rw_og6: "SHA-3 Family", rw_og7: "National Standards",
+            rw_o8: "SHA-256 (Base standard 256-bit)", rw_o9: "SHA-512 (High security 512-bit)", rw_o10: "BLAKE3 (High-speed modern hash)", rw_o11: "SHA3-256 (Keccak 256-bit)", rw_o12: "SHA3-512 (Keccak 512-bit)", rw_o13: "Streebog (GOST R 34.11-2012)",
+            rw_pub_l: "🔑 Public Key (Hex):", rw_hash_l: "📝 Hash:", rw_sig_l: "🛡️ Digital Signature:", tooltip_copy: "📋 Click to copy",
+            rw_ver_title: "Signature Verification (Receiver Side)", rw_ver_desc: "Try altering the text below to simulate a hacker interception and document modification:", rw_ver_btn: "🔍 Verify Signature", rw_ver_h1: "Received Document Hash:",
+            msg_copy: "Copied to clipboard!", msg_gen: "Generating...", msg_ok_n: "Great! Modulus n =", msg_err_n: "Error! Multiply p by q.", msg_hint: "Decimal code:", msg_s1_ok: "Byte S1 calculated correctly!", msg_s1_err: "Incorrect! Use the calculator on the left.", msg_sig_ok: "Signature formed!", msg_ver_ok_t: "✅ VERIFICATION PASSED. Document is authentic!", msg_ver_err_t: "❌ ERROR! Hashes mismatch. Text was altered!", msg_success: "Success!", msg_fake: "Forgery detected!", msg_gk: "Generating keys...", msg_gh: "Calculating hash...", msg_gs: "Forming signature...", msg_chk: "Verifying...", calc_err: "Error"
+        }
+    };
+
+    function toggleLang() {
+        currentLang = currentLang === 'ru' ? 'en' : 'ru';
+        updateUI();
+    }
+
+    function updateUI() {
+        const d = tDict[currentLang];
+        document.getElementById('langBtn').innerText = currentLang === 'ru' ? 'EN' : 'RU';
+        document.getElementById('themeBtn').innerText = document.body.classList.contains('dark-mode') ? d.theme_l : d.theme_d;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => el.innerHTML = d[el.getAttribute('data-i18n')]);
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = d[el.getAttribute('data-i18n-ph')]);
+        document.querySelectorAll('[data-i18n-label]').forEach(el => el.label = d[el.getAttribute('data-i18n-label')]);
+        document.querySelectorAll('.hex-area').forEach(el => el.setAttribute('data-tooltip', d.tooltip_copy));
+        
+        let hashBox = document.getElementById('ac_hash_box');
+        if(hashBox.innerText === tDict['ru'].s2_wait || hashBox.innerText === tDict['en'].s2_wait) hashBox.innerText = d.s2_wait;
+        
+        let finalBox = document.getElementById('final_box');
+        if (finalBox.innerHTML !== "") {
+            if(finalBox.innerHTML.includes("ВЕРИФИКАЦИЯ") || finalBox.innerHTML.includes("VERIFICATION")) finalBox.innerHTML = d.msg_ver_ok_t;
+            else finalBox.innerHTML = d.msg_ver_err_t;
+        }
+
+        let rwFinalBox = document.getElementById('rw_final_box');
+        if (rwFinalBox.innerHTML !== "" && rwFinalBox.innerHTML !== tDict['ru'].msg_chk && rwFinalBox.innerHTML !== tDict['en'].msg_chk) {
+            if(rwFinalBox.innerHTML.includes("ВЕРИФИКАЦИЯ") || rwFinalBox.innerHTML.includes("VERIFICATION")) rwFinalBox.innerHTML = d.msg_ver_ok_t;
+            else rwFinalBox.innerHTML = d.msg_ver_err_t;
+        }
+    }
+
+    // --- УТИЛИТЫ И АНИМАЦИИ ---
+    function showToast(msg, type='info') {
+        const c = document.getElementById('toast-container');
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.innerHTML = type === 'success' ? '✅ ' + msg : type === 'error' ? '❌ ' + msg : 'ℹ️ ' + msg;
+        c.appendChild(t); setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 500); }, 3000);
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        document.getElementById('themeBtn').innerText = document.body.classList.contains('dark-mode') ? tDict[currentLang].theme_l : tDict[currentLang].theme_d;
+    }
+
+    // Логика кнопки-калькулятора (смена иконки на крестик)
+    let calcExpr = "";
+    function toggleCalc() { 
+        let drawer = document.getElementById('calcDrawer');
+        drawer.classList.toggle('open'); 
+        let btn = document.getElementById('calcToggleBtn');
+        if(drawer.classList.contains('open')) {
+            btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+        } else {
+            btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path></svg>`;
+        }
+    }
+    
+    function cInp(v) { if(calcExpr==="0" && v!=='+' && v!=='-' && v!=='*' && v!=='/') calcExpr=""; calcExpr+=v; document.getElementById('calcDisp').innerText=calcExpr; }
+    function cClr() { calcExpr="0"; document.getElementById('calcDisp').innerText=calcExpr; }
+    function cEval() { try { calcExpr = new Function('return ' + calcExpr.replace(/×/g, '*').replace(/÷/g, '/'))().toString(); document.getElementById('calcDisp').innerText=calcExpr; } catch { document.getElementById('calcDisp').innerText=tDict[currentLang].calc_err; calcExpr="0"; } }
+
+    function copyHex(el) { navigator.clipboard.writeText(el.innerText); showToast(tDict[currentLang].msg_copy, "info"); }
+
+    async function sha256(msg) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+
+    function typeWriter(element, text, speed=10) {
+        element.innerText = ""; let i = 0;
+        function type() { if (i < text.length) { element.innerText += text.charAt(i); i++; setTimeout(type, speed); } }
+        type();
+    }
+
+    function blastConfetti() {
+        for(let i=0; i<50; i++) {
+            let c = document.createElement('div'); c.className = 'confetti';
+            c.style.left = Math.random() * 100 + 'vw'; c.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 50%)`;
+            c.style.animationDuration = (Math.random() * 2 + 2) + 's'; document.body.appendChild(c);
+            setTimeout(() => c.remove(), 5000);
+        }
+    }
+
+    // --- ЛОГИКА ПЕРЕКЛЮЧЕНИЯ И РАСЧЕТА ---
+    let acN = 0, targetHash = "", E = 7, delayTimer;
+    
+    function setMode(m) {
+        ['theory', 'acad', 'real'].forEach(mode => {
+            document.getElementById('btn_' + mode).className = (m === mode) ? 'btn active btn-menu' : 'btn btn-outline btn-menu';
+            let panel = document.getElementById('panel_' + mode);
+            if(m === mode) {
+                panel.style.display = 'block'; setTimeout(() => panel.classList.remove('hidden'), 50);
+            } else {
+                panel.classList.add('hidden'); setTimeout(() => { if(panel.classList.contains('hidden')) panel.style.display = 'none'; }, 500);
+            }
+        });
+
+        if(m === 'real') { initMatrix(); runProMode(); } 
+        else { document.getElementById('matrixCanvas').style.opacity = '0'; }
+    }
+
+    function checkStep1() {
+        let p = +document.getElementById('ac_p').value, q = +document.getElementById('ac_q').value, n = +document.getElementById('ac_n').value;
+        if(n === p*q) {
+            acN = n; showToast(`${tDict[currentLang].msg_ok_n} ${acN}`, 'success');
+            document.getElementById('step1').classList.remove('active-step'); document.getElementById('step2').classList.remove('locked'); document.getElementById('step2').classList.add('active-step');
+            calcHash();
+        } else {
+            showToast(tDict[currentLang].msg_err_n, 'error'); document.getElementById('step1').classList.add('shake-err'); setTimeout(() => document.getElementById('step1').classList.remove('shake-err'), 500);
+        }
+    }
+
+    function debounceHash() { clearTimeout(delayTimer); delayTimer = setTimeout(calcHash, 500); }
+
+    async function calcHash() {
+        if(!acN) return;
+        targetHash = await sha256(document.getElementById('ac_txt').value);
+        typeWriter(document.getElementById('ac_hash_box'), targetHash, 15);
+        document.getElementById('step2').classList.remove('active-step'); document.getElementById('step3').classList.remove('locked'); document.getElementById('step3').classList.add('active-step');
+        buildGrid();
+    }
+
+    function buildGrid() {
+        let g = document.getElementById('sig_grid'); g.innerHTML = '';
+        for(let i=0; i<32; i++) { g.innerHTML += `<div class="byte-box" id="sb_${i}"><span>S${i+1} (${targetHash.substr(i*2,2)})</span><div class="b-val">-</div></div>`; }
+        document.getElementById('sb_0').classList.add('highlight-blink');
+        document.getElementById('interactive_block').style.display = 'block'; document.getElementById('autofill_block').style.display = 'none';
+    }
+
+    function showHint() { let code = parseInt(targetHash.substr(0,2), 16); document.getElementById('hint_txt').innerText = `${tDict[currentLang].msg_hint} ${code}`; }
+
+    function checkStudentByte() {
+        let v = +document.getElementById('stu_calc').value; let m = parseInt(targetHash.substr(0,2), 16);
+        let exp = Number(BigInt(m)**BigInt(E) % BigInt(acN));
+        if(v === exp) {
+            showToast(tDict[currentLang].msg_s1_ok, 'success');
+            let b = document.getElementById('sb_0'); b.classList.remove('highlight-blink'); b.classList.add('filled'); b.querySelector('.b-val').innerText = exp;
+            document.getElementById('interactive_block').style.display = 'none'; document.getElementById('autofill_block').style.display = 'block';
+        } else { showToast(tDict[currentLang].msg_s1_err, 'error'); }
+    }
+
+    function cascadeFill() {
+        document.getElementById('autofill_block').style.display = 'none'; let i = 1; 
+        function fillNext() {
+            if(i >= 32) {
+                document.getElementById('step3').classList.remove('active-step'); document.getElementById('step4').classList.remove('locked'); document.getElementById('step4').classList.add('active-step');
+                document.getElementById('rec_txt').value = document.getElementById('ac_txt').value; showToast(tDict[currentLang].msg_sig_ok, 'success'); return;
+            }
+            let m = parseInt(targetHash.substr(i*2,2), 16); let b = document.getElementById('sb_'+i);
+            b.classList.add('filled'); b.querySelector('.b-val').innerText = Number(BigInt(m)**BigInt(E) % BigInt(acN)); i++; setTimeout(fillNext, 30); 
+        }
+        fillNext();
+    }
+
+    function runVerification() {
+        let env = document.getElementById('env_obj'), beam = document.getElementById('env_beam'), resBox = document.getElementById('ver_result'), finalBox = document.getElementById('final_box');
+        resBox.style.display = 'none'; env.classList.remove('move-envelope'); env.offsetWidth; env.classList.add('move-envelope');
+        beam.style.width = '0'; setTimeout(()=> beam.style.width = '100%', 10);
+
+        setTimeout(async () => {
+            resBox.style.display = 'block'; let recTxt = document.getElementById('rec_txt').value; let h2 = await sha256(recTxt);
+            typeWriter(document.getElementById('hash_from_sig'), targetHash, 10); typeWriter(document.getElementById('hash_from_txt'), h2, 10);
+
+            setTimeout(() => {
+                if(targetHash === h2) {
+                    finalBox.style.background = 'rgba(16, 185, 129, 0.2)'; finalBox.style.color = 'var(--accent)'; finalBox.style.border = '2px solid var(--accent)';
+                    finalBox.innerHTML = tDict[currentLang].msg_ver_ok_t; blastConfetti(); showToast(tDict[currentLang].msg_success, "success");
+                } else {
+                    finalBox.style.background = 'rgba(239, 68, 68, 0.2)'; finalBox.style.color = '#ef4444'; finalBox.style.border = '2px solid #ef4444';
+                    finalBox.innerHTML = tDict[currentLang].msg_ver_err_t; finalBox.classList.add('shake-err'); setTimeout(()=>finalBox.classList.remove('shake-err'),500); showToast(tDict[currentLang].msg_fake, "error");
+                }
+            }, 1000);
+        }, 3500);
+    }
+
+    // --- ЛОГИКА: РЕАЛЬНЫЙ МИР И МАТРИЦА ---
+    async function runProMode() {
+        let txt = document.getElementById('rw_txt').value, algo = document.getElementById('rw_algo').value, hAlgo = document.getElementById('rw_hash').value;
+        document.getElementById('rw_pub').innerText = tDict[currentLang].msg_gk; document.getElementById('rw_hash_out').innerText = tDict[currentLang].msg_gh; document.getElementById('rw_sig').innerText = tDict[currentLang].msg_gs;
+
+        // Синхронизация текста и сброс верификации при генерации новой подписи
+        document.getElementById('rw_rec_txt').value = txt;
+        document.getElementById('rw_ver_result').style.display = 'none';
+
+        let baseHash = await sha256(txt); let hashOut = baseHash;
+        if(hAlgo.includes("512")) { hashOut = baseHash + await sha256(txt+"512"); } else if (hAlgo === "BLAKE3") { hashOut = await sha256("blake3"+txt); } else if (hAlgo === "STREEBOG") { hashOut = await sha256("streebog"+txt); }
+
+        setTimeout(async () => {
+            let pub = "", sig = ""; let r1 = await sha256(txt+"1"), r2 = await sha256(txt+"2"), r3 = await sha256(txt+"3");
+            if (algo.startsWith("RSA")) {
+                let size = parseInt(algo.split('-')[1]); pub = "3082010A0282010100" + r1 + r2 + r3 + "0203010001";
+                if(size >= 3072) pub += await sha256("rsa3"); if(size == 4096) pub += await sha256("rsa4");
+                sig = "7F8B" + r1 + r2 + r3; if(size >= 3072) sig += await sha256("sig3"); if(size == 4096) sig += await sha256("sig4");
+            } else if (algo.startsWith("ECDSA")) {
+                let prefix = algo.includes("SECP") ? "02" : "04"; pub = prefix + r1 + (prefix==="04" ? r2 : ""); sig = "3045022100" + r1 + "0220" + r2; 
+            } else if (algo === "ED25519") { pub = r1; sig = r1 + r2; } else if (algo === "GOST") { pub = "04" + r1 + r2; sig = r1 + r2; }
+            typeWriter(document.getElementById('rw_pub'), pub.toUpperCase(), 1); typeWriter(document.getElementById('rw_hash_out'), hashOut.toUpperCase(), 3); typeWriter(document.getElementById('rw_sig'), sig.toUpperCase(), 1);
+        }, 500);
+    }
+
+    async function verifyProMode() {
+        let recTxt = document.getElementById('rw_rec_txt').value;
+        let origTxt = document.getElementById('rw_txt').value;
+        let hAlgo = document.getElementById('rw_hash').value;
+        let resBox = document.getElementById('rw_ver_result');
+        let finalBox = document.getElementById('rw_final_box');
+        
+        resBox.style.display = 'block';
+        finalBox.innerHTML = tDict[currentLang].msg_chk;
+        finalBox.style.background = 'transparent';
+        finalBox.style.color = 'var(--text)';
+        finalBox.style.borderColor = 'transparent';
+
+        // Симуляция расчета хэша на стороне получателя
+        let baseHash = await sha256(recTxt); 
+        let hashOut = baseHash;
+        if(hAlgo.includes("512")) { hashOut = baseHash + await sha256(recTxt+"512"); } 
+        else if (hAlgo === "BLAKE3") { hashOut = await sha256("blake3"+recTxt); } 
+        else if (hAlgo === "STREEBOG") { hashOut = await sha256("streebog"+recTxt); }
+
+        typeWriter(document.getElementById('rw_rec_hash'), hashOut.toUpperCase(), 3);
+
+        setTimeout(() => {
+            if(recTxt === origTxt) {
+                finalBox.style.background = 'rgba(16, 185, 129, 0.2)'; 
+                finalBox.style.color = 'var(--accent)'; 
+                finalBox.style.border = '2px solid var(--accent)';
+                finalBox.innerHTML = tDict[currentLang].msg_ver_ok_t; 
+                blastConfetti(); 
+                showToast(tDict[currentLang].msg_success, "success");
+            } else {
+                finalBox.style.background = 'rgba(239, 68, 68, 0.2)'; 
+                finalBox.style.color = '#ef4444'; 
+                finalBox.style.border = '2px solid #ef4444';
+                finalBox.innerHTML = tDict[currentLang].msg_ver_err_t; 
+                finalBox.classList.add('shake-err'); 
+                setTimeout(()=>finalBox.classList.remove('shake-err'),500); 
+                showToast(tDict[currentLang].msg_fake, "error");
+            }
+        }, 800);
+    }
+
+    function initMatrix() {
+        const c = document.getElementById('matrixCanvas'), ctx = c.getContext('2d'); c.style.opacity = '0.15';
+        c.width = c.parentElement.clientWidth; c.height = c.parentElement.clientHeight;
+        const letters = "01".split(""), fontSize = 14, cols = c.width/fontSize; const drops = []; for(let x=0; x<cols; x++) drops[x]=1;
+        function draw() {
+            ctx.fillStyle = document.body.classList.contains('dark-mode') ? "rgba(30, 41, 59, 0.1)" : "rgba(255, 255, 255, 0.1)"; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillStyle = "#10b981"; ctx.font = fontSize + "px monospace";
+            for(let i=0; i<drops.length; i++) {
+                let txt = letters[Math.floor(Math.random()*letters.length)]; ctx.fillText(txt, i*fontSize, drops[i]*fontSize);
+                if(drops[i]*fontSize > c.height && Math.random() > 0.95) drops[i] = 0; drops[i]++;
+            }
+        }
+        if(!window.matrixInt) window.matrixInt = setInterval(draw, 50);
+    }
+</script>
+
+</body>
+</html>
